@@ -1,0 +1,91 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    @apply text-slate-600 bg-white antialiased;
+  }
+}
+
+@keyframes float-slow {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(2deg);
+  }
+}
+
+@keyframes float-reverse {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(12px) rotate(-3deg);
+  }
+}
+
+@keyframes marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-float-slow {
+  animation: float-slow 5s ease-in-out infinite;
+}
+
+.animate-float-reverse {
+  animation: float-reverse 6s ease-in-out infinite;
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 28s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Custom button styled like meditics */
+.btn-meditics {
+  @apply inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded text-sm font-bold tracking-wider uppercase transition-all duration-300;
+  background-color: #DBE9A1;
+  color: #041C33;
+}
+
+.btn-meditics:hover {
+  background-color: #041C33;
+  color: #DBE9A1;
+}
+
+.btn-meditics-blue {
+  @apply inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded text-sm font-bold tracking-wider uppercase transition-all duration-300;
+  background-color: #0D6DFD;
+  color: #ffffff;
+}
+
+.btn-meditics-blue:hover {
+  background-color: #DBE9A1;
+  color: #041C33;
+}
+
+/* Section subtitle badge style */
+.section-subtitle {
+  @apply text-xs font-extrabold uppercase tracking-widest text-[#0D6DFD] inline-block mb-2;
+}
+
+.section-title {
+  @apply text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-[#041C33] leading-tight tracking-tight;
+}
