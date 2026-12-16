@@ -16,11 +16,11 @@ import Footer from './components/Footer';
 import DoctorBookingPage from './pages/DoctorBookingPage';
 import MyBookingsPage from './pages/MyBookingsPage';
 import VideoConsultPage from './pages/VideoConsultPage';
-import { 
-  ArrowUp, 
-  Home, 
-  UserCheck, 
-  Video, 
+import {
+  ArrowUp,
+  Home,
+  UserCheck,
+  Video,
   CalendarCheck,
   Stethoscope
 } from 'lucide-react';
@@ -32,6 +32,8 @@ export default function App() {
   const [filterSpecialty, setFilterSpecialty] = useState('all');
   const [filterLocation, setFilterLocation] = useState('all');
   const [showBackToTop, setShowBackToTop] = useState(false);
+
+  //done
 
   // Sync with window hash for natural browser navigation
   useEffect(() => {
@@ -113,9 +115,9 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col bg-white text-slate-700 selection:bg-[#0D6DFD] selection:text-white relative">
       {/* Header & Navigation */}
-      <Header 
+      <Header
         currentPage={currentPage}
-        onBookClick={handleOpenBookingPage} 
+        onBookClick={handleOpenBookingPage}
         onMyAppointmentsClick={handleOpenMyBookings}
         onHomeClick={handleBackToHome}
         onVideoConsultClick={handleOpenVideoConsult}
@@ -159,9 +161,9 @@ export default function App() {
             <HeroBanner onQuickSearch={handleQuickSearch} />
 
             {/* Practo-Style Online Doctor Consult by Health Concern Strip */}
-            <OnlineConsultStrip 
-              onOpenVideoConsult={handleOpenVideoConsult} 
-              onSelectSpecialty={(specId) => handleQuickSearch({ specialty: specId, location: 'all' })} 
+            <OnlineConsultStrip
+              onOpenVideoConsult={handleOpenVideoConsult}
+              onSelectSpecialty={(specId) => handleQuickSearch({ specialty: specId, location: 'all' })}
             />
 
             {/* Ticker / Specialty Marquee */}
@@ -177,8 +179,8 @@ export default function App() {
             <WhyChooseUsSection />
 
             {/* Doctors Care Team Section with direct Book Slot action */}
-            <TeamSection 
-              onSelectDoctor={handleSelectDoctor} 
+            <TeamSection
+              onSelectDoctor={handleSelectDoctor}
               onViewAllDoctors={handleOpenBookingPage}
             />
 
@@ -195,7 +197,7 @@ export default function App() {
             <BlogSection />
 
             {/* Preventive Health Packages & Quick Consultation Section */}
-            <AppointmentSection 
+            <AppointmentSection
               onBookAppointment={handleOpenBookingPage}
             />
           </>
@@ -206,7 +208,7 @@ export default function App() {
       <Footer />
 
       {/* ================= PRACTO-STYLE MOBILE BOTTOM NAVIGATION BAR ================= */}
-      <nav 
+      <nav
         className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-3px_12px_rgba(0,0,0,0.08)] px-2 py-1.5 flex items-center justify-around font-sans"
         aria-label="Mobile Navigation"
       >
@@ -214,11 +216,10 @@ export default function App() {
         <button
           type="button"
           onClick={handleBackToHome}
-          className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition-all ${
-            currentPage === 'home'
+          className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition-all ${currentPage === 'home'
               ? 'text-[#14BEF0] font-bold scale-105'
               : 'text-slate-500 hover:text-slate-800'
-          }`}
+            }`}
         >
           <Home className="w-5 h-5 mb-0.5" />
           <span className="text-[10px] tracking-tight">Home</span>
@@ -228,11 +229,10 @@ export default function App() {
         <button
           type="button"
           onClick={handleOpenBookingPage}
-          className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition-all ${
-            currentPage === 'book-appointment'
+          className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition-all ${currentPage === 'book-appointment'
               ? 'text-[#14BEF0] font-bold scale-105'
               : 'text-slate-500 hover:text-slate-800'
-          }`}
+            }`}
         >
           <Stethoscope className="w-5 h-5 mb-0.5" />
           <span className="text-[10px] tracking-tight">Doctors</span>
@@ -242,11 +242,10 @@ export default function App() {
         <button
           type="button"
           onClick={() => handleOpenVideoConsult('all')}
-          className={`relative flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-all ${
-            currentPage === 'video-consult'
+          className={`relative flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-all ${currentPage === 'video-consult'
               ? 'text-[#14BEF0] font-bold scale-105'
               : 'text-slate-600 hover:text-slate-900'
-          }`}
+            }`}
         >
           <span className="absolute -top-1.5 right-1 px-1.5 py-0.2 bg-emerald-500 text-white text-[8px] font-black rounded-full shadow-sm animate-pulse">
             60s
@@ -259,11 +258,10 @@ export default function App() {
         <button
           type="button"
           onClick={handleOpenMyBookings}
-          className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition-all ${
-            currentPage === 'my-bookings'
+          className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition-all ${currentPage === 'my-bookings'
               ? 'text-[#14BEF0] font-bold scale-105'
               : 'text-slate-500 hover:text-slate-800'
-          }`}
+            }`}
         >
           <CalendarCheck className="w-5 h-5 mb-0.5" />
           <span className="text-[10px] tracking-tight">Bookings</span>
