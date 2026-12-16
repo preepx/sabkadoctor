@@ -1,157 +1,107 @@
-import React, { useState } from 'react';
-import { ArrowLeft, ArrowRight, Quote, Star } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { PATIENT_REVIEWS } from './reviews/reviewsData';
+import ReviewCard from './reviews/ReviewCard';
+
+const REVIEWS_PER_PAGE = 3;
+const TOTAL_PAGES = Math.ceil(PATIENT_REVIEWS.length / REVIEWS_PER_PAGE);
+const CARD_VARIANTS = ['blue', 'green', 'purple'];
 
 export default function FeedbackSection() {
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [activePage, setActivePage] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
 
-  const reviews = [
-    {
-      id: 1,
-      quote: 'The staff and doctors at Meditics were incredibly attentive and kind during my treatment. The facilities are modern and spotless, and the diagnostic results were delivered promptly.',
-      name: 'Kathryn Murphy',
-      role: 'Medical Assistant',
-      img: '/assets/img/reviewer-1.jpg',
-      rating: 5,
-    },
-    {
-      id: 2,
-      quote: 'Exceptional healthcare experience! Scheduling an appointment was seamless, and Dr. Sohel provided clear explanations and personalized recovery instructions. Highly recommended.',
-      name: 'Wade Warren',
-      role: 'Cardiac Care Patient',
-      img: '/assets/img/reviewer-2.jpg',
-      rating: 5,
-    },
-    {
-      id: 3,
-      quote: 'As a mother, having 24/7 access to trustworthy pediatricians has given our family total peace of mind. Truly a compassionate, world-class medical team.',
-      name: 'Eleanor Pena',
-      role: 'Parent & Wellness Advocate',
-      img: '/assets/img/reviewer-3.jpg',
-      rating: 5,
-    },
-  ];
+  // Auto-rotate through the 3 pages (3 reviews per page) every 5 seconds
+  useEffect(() => {
+    if (isPaused) return undefined;
 
-  const handlePrev = () => {
-    setActiveIndex((prev) => (prev === 0 ? reviews.length - 1 : prev - 1));
-  };
+    const timer = setInterval(() => {
+      setActivePage((prev) => (prev + 1) % TOTAL_PAGES);
+    }, 5000);
 
-  const handleNext = () => {
-    setActiveIndex((prev) => (prev === reviews.length - 1 ? 0 : prev + 1));
-  };
+    return () => clearInterval(timer);
+  }, [isPaused]);
+
+  const startIdx = activePage * REVIEWS_PER_PAGE;
+  const visibleReviews = PATIENT_REVIEWS.slice(startIdx, startIdx + REVIEWS_PER_PAGE);
 
   return (
-    <section id="feedback" className="py-20 lg:py-28 bg-[#F8FAFC] relative overflow-hidden">
-      {/* Decorative Vectors */}
-      <img
-        src="/assets/img/feedback-2-vector-1.svg"
-        alt=""
-        className="absolute top-10 left-6 w-32 h-32 opacity-15 pointer-events-none"
-      />
-      <img
-        src="/assets/img/feedback-2-vector-2.svg"
-        alt=""
-        className="absolute bottom-10 right-6 w-32 h-32 opacity-15 pointer-events-none"
-      />
+    <section
+      id="feedback"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      className="py-14 sm:py-16 lg:py-20 bg-[#FAFBFD] font-inter relative overflow-hidden"
+    >
+      {/* Subtle ambient circles matching Figma */}
+      <div className="hidden lg:block absolute -top-12 -right-12 w-56 h-56 rounded-full bg-[#EAF3FC] opacity-70 pointer-events-none" />
+      <div className="hidden lg:block absolute -bottom-16 -left-16 w-60 h-60 rounded-full bg-[#EAF3FC] opacity-60 pointer-events-none" />
 
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-          
-          {/* Left Column: Heading + Navigation */}
-          <div className="lg:col-span-5 space-y-6">
-            <div className="inline-flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#0D6DFD]" />
-              <span className="text-xs sm:text-sm font-extrabold uppercase tracking-widest text-[#0D6DFD]">
-                PATIENT SAYS
-              </span>
-            </div>
-
-            <h2 className="text-3xl sm:text-4xl lg:text-[44px] font-extrabold text-[#041C33] leading-tight">
-              Happy Patients says
+      <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        {/* Top Header Row + 4.9 / 5 Blue Badge */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10 sm:mb-12">
+          <div>
+            <span className="block text-[11px] sm:text-[12px] font-bold uppercase tracking-[0.06em] text-[#2B56D2]">
+              PATIENT STORIES
+            </span>
+            <h2 className="text-[26px] sm:text-[34px] lg:text-[38px] font-bold text-[#0A1D37] tracking-[-0.02em] leading-tight mt-1.5">
+              What patients say
             </h2>
-
-            <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-              Discover how our patient-centered care and leading medical specialists are transforming lives every single day.
+            <p className="text-[13px] sm:text-[15px] text-[#64748B] mt-1.5">
+              Real reviews from verified patients, shown with their city and the doctor they consulted.
             </p>
-
-            {/* Slider Navigation Buttons */}
-            <div className="flex items-center gap-3 pt-2">
-              <button
-                type="button"
-                onClick={handlePrev}
-                className="w-12 h-12 rounded-full border border-slate-300 hover:border-[#0D6DFD] bg-white hover:bg-[#0D6DFD] text-slate-700 hover:text-white flex items-center justify-center transition-all shadow-sm group"
-                aria-label="Previous review"
-              >
-                <ArrowLeft className="w-5 h-5 transition-transform group-hover:-translate-x-0.5" />
-              </button>
-              <button
-                type="button"
-                onClick={handleNext}
-                className="w-12 h-12 rounded-full border border-slate-300 hover:border-[#0D6DFD] bg-white hover:bg-[#0D6DFD] text-slate-700 hover:text-white flex items-center justify-center transition-all shadow-sm group"
-                aria-label="Next review"
-              >
-                <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-0.5" />
-              </button>
-            </div>
           </div>
 
-          {/* Right Column: Carousel Cards */}
-          <div className="lg:col-span-7">
-            <div className="relative">
-              {/* Active Testimonial Card */}
-              <div className="bg-white rounded-3xl p-8 sm:p-10 shadow-xl border border-slate-100 relative transition-all duration-500">
-                
-                {/* Quotation Icon & Stars */}
-                <div className="flex items-center justify-between mb-6">
-                  <div className="w-12 h-12 rounded-xl bg-blue-50 text-[#0D6DFD] flex items-center justify-center">
-                    <Quote className="w-6 h-6 rotate-180 fill-current" />
-                  </div>
-                  <div className="flex items-center gap-1 text-amber-400">
-                    {[...Array(reviews[activeIndex].rating)].map((_, i) => (
-                      <Star key={i} className="w-5 h-5 fill-current" />
-                    ))}
-                  </div>
-                </div>
-
-                {/* Review Text */}
-                <p className="text-slate-700 text-base sm:text-lg leading-relaxed italic mb-8">
-                  "{reviews[activeIndex].quote}"
-                </p>
-
-                {/* Reviewer Details */}
-                <div className="flex items-center gap-4 pt-6 border-t border-slate-100">
-                  <img
-                    src={reviews[activeIndex].img}
-                    alt={reviews[activeIndex].name}
-                    className="w-14 h-14 rounded-full object-cover border-2 border-[#0D6DFD] shadow-md"
-                  />
-                  <div>
-                    <h3 className="text-lg font-bold text-[#041C33]">
-                      {reviews[activeIndex].name}
-                    </h3>
-                    <p className="text-xs sm:text-sm text-slate-500 font-medium">
-                      {reviews[activeIndex].role}
-                    </p>
-                  </div>
-                </div>
-
-              </div>
-
-              {/* Dots Indicator */}
-              <div className="flex justify-center gap-2 mt-6">
-                {reviews.map((_, i) => (
-                  <button
-                    key={i}
-                    onClick={() => setActiveIndex(i)}
-                    className={`h-2.5 rounded-full transition-all duration-300 ${
-                      activeIndex === i ? 'w-8 bg-[#0D6DFD]' : 'w-2.5 bg-slate-300'
-                    }`}
-                    aria-label={`Go to slide ${i + 1}`}
-                  />
-                ))}
-              </div>
+          {/* 4.9 / 5 Average Rating Card */}
+          <div className="bg-[#2E62DF] text-white rounded-[16px] px-7 py-4 sm:px-8 sm:py-5 shadow-[0_10px_28px_rgba(46,98,223,0.28)] shrink-0 self-start md:self-auto">
+            <div className="text-[26px] sm:text-[30px] font-bold leading-none">
+              4.9 / 5
+            </div>
+            <p className="text-[11px] sm:text-[12px] text-blue-100 mt-1.5">
+              Average patient rating
+            </p>
+            <div className="flex items-center gap-1 mt-1.5" aria-label="4.9 out of 5 stars">
+              {[0, 1, 2, 3, 4].map((idx) => (
+                <img
+                  key={idx}
+                  src="/review-assets/Star 2.svg"
+                  alt=""
+                  className="w-3.5 h-3.5"
+                />
+              ))}
             </div>
           </div>
+        </div>
 
+        {/* 3-Column Reviews Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
+          {visibleReviews.map((review, idx) => (
+            <ReviewCard
+              key={review.id}
+              review={review}
+              variant={CARD_VARIANTS[idx % CARD_VARIANTS.length]}
+            />
+          ))}
+        </div>
+
+        {/* 3 Pagination Dots */}
+        <div className="flex items-center justify-center gap-2.5 mt-8" role="tablist" aria-label="Review pages">
+          {Array.from({ length: TOTAL_PAGES }).map((_, pageIdx) => {
+            const isActive = pageIdx === activePage;
+            return (
+              <button
+                key={pageIdx}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                aria-label={`Show reviews page ${pageIdx + 1}`}
+                onClick={() => setActivePage(pageIdx)}
+                className={`h-2.5 rounded-full transition-all duration-300 ${
+                  isActive
+                    ? 'w-2.5 bg-[#2E62DF]'
+                    : 'w-2.5 bg-[#CBD5E1] hover:bg-[#94A3B8]'
+                }`}
+              />
+            );
+          })}
         </div>
       </div>
     </section>
