@@ -72,7 +72,7 @@ export const doctorsList = [
     locationId: 'delhi-south',
     clinicName: 'South Delhi - Greater Kailash Clinic',
     city: 'New Delhi',
-    img: '/assets/img/team-member-1.jpg',
+    img: '/appointment-assets/Full-width doctor portrait.png',
     about: 'Senior consultant specializing in complex viral illnesses, chronic metabolic disorders, diabetes management, and preventive health screenings.',
     availableDays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
     slots: {
@@ -94,7 +94,7 @@ export const doctorsList = [
     locationId: 'mumbai-bandra',
     clinicName: 'Mumbai - Bandra West Medical Hub',
     city: 'Mumbai',
-    img: '/assets/img/team-member-2.jpg',
+    img: '/appointment-assets/Full-width doctor portrait (1).png',
     about: 'Renowned joint replacement specialist performing robotic knee and hip surgeries, ligament repair, and advanced spinal care.',
     availableDays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
     slots: {
@@ -116,7 +116,7 @@ export const doctorsList = [
     locationId: 'bangalore-koramangala',
     clinicName: 'Bengaluru - Koramangala Health Campus',
     city: 'Bengaluru',
-    img: '/assets/img/team-member-3.jpg',
+    img: '/appointment-assets/Full-width doctor portrait (2).png',
     about: 'Dedicated pediatrician with deep expertise in neonatal intensive care, pediatric immunization schedules, allergy treatments, and child developmental milestones.',
     availableDays: ['Mon', 'Wed', 'Thu', 'Fri', 'Sat'],
     slots: {
@@ -226,7 +226,7 @@ export const doctorsList = [
     locationId: 'hyderabad-banjara',
     clinicName: 'Hyderabad - Banjara Hills Hospital',
     city: 'Hyderabad',
-    img: '/assets/img/team-member-1.jpg',
+    img: '/appointment-assets/Full-width doctor portrait.png',
     about: 'Comprehensive dental surgeon offering advanced dental implants, laser root canal treatments, cosmetic smile design, and invisible aligners.',
     availableDays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
     slots: {

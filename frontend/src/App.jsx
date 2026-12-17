@@ -1,17 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import Header from './components/Header';
 import HeroBanner from './components/HeroBanner';
+import QuickConsultSection from './components/consult-bar/QuickConsultSection';
 import OnlineConsultStrip from './components/OnlineConsultStrip';
 import Ticker from './components/Ticker';
 import AboutSection from './components/AboutSection';
-import ServicesSection from './components/ServicesSection';
-import WhyChooseUsSection from './components/WhyChooseUsSection';
+import HowItWorksSection from './components/how-it-works/HowItWorksSection';
 import TeamSection from './components/TeamSection';
 import FeedbackSection from './components/FeedbackSection';
+import FaqSection from './components/faq/FaqSection';
 import VideoCallSection from './components/VideoCallSection';
 import CtaCardsSection from './components/CtaCardsSection';
 import BlogSection from './components/BlogSection';
 import AppointmentSection from './components/AppointmentSection';
+import EmergencyCareSection from './components/emergency/EmergencyCareSection';
 import Footer from './components/Footer';
 import DoctorBookingPage from './pages/DoctorBookingPage';
 import MyBookingsPage from './pages/MyBookingsPage';
@@ -157,8 +159,17 @@ export default function App() {
         {/* ==================== PAGE 4: MAIN HOMEPAGE ==================== */}
         {currentPage === 'home' && (
           <>
-            {/* Hero Banner Section with Quick Doctor Search Widget */}
-            <HeroBanner onQuickSearch={handleQuickSearch} />
+            {/* Hero Banner Section */}
+            <HeroBanner
+              onBookClick={handleOpenBookingPage}
+              onQuickSearch={handleQuickSearch}
+            />
+
+            {/* Start a Video Consult / Clinic Visit Quick Action Card */}
+            <QuickConsultSection
+              onStartVideoConsult={handleOpenVideoConsult}
+              onFindClinicDoctors={handleQuickSearch}
+            />
 
             {/* Practo-Style Online Doctor Consult by Health Concern Strip */}
             <OnlineConsultStrip
@@ -172,11 +183,8 @@ export default function App() {
             {/* About Us Section */}
             <AboutSection />
 
-            {/* Services Section */}
-            <ServicesSection />
-
-            {/* Why Choose Us Section */}
-            <WhyChooseUsSection />
+            {/* How It Works Section (replaces Digital Healthcare Services) */}
+            <HowItWorksSection />
 
             {/* Doctors Care Team Section with direct Book Slot action */}
             <TeamSection
@@ -184,8 +192,21 @@ export default function App() {
               onViewAllDoctors={handleOpenBookingPage}
             />
 
+            {/* Preventive Health Packages & Quick Consultation Section */}
+            <AppointmentSection
+              onBookAppointment={handleOpenBookingPage}
+            />
+
+            {/* Need Help Now — Emergency Care & Clinic Hours */}
+            <EmergencyCareSection
+              onBookClinicVisit={handleOpenBookingPage}
+            />
+
             {/* Patient Feedback / Testimonials */}
             <FeedbackSection />
+
+            {/* FAQ — Common Questions */}
+            <FaqSection />
 
             {/* Video Call Consultation Banner */}
             <VideoCallSection onOpenVideoConsult={handleOpenVideoConsult} />
@@ -195,11 +216,6 @@ export default function App() {
 
             {/* Blog & News Section */}
             <BlogSection />
-
-            {/* Preventive Health Packages & Quick Consultation Section */}
-            <AppointmentSection
-              onBookAppointment={handleOpenBookingPage}
-            />
           </>
         )}
       </main>

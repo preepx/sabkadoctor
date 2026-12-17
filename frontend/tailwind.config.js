@@ -36,8 +36,9 @@ export default {
         }
       },
       fontFamily: {
-        sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
-        heading: ['"Plus Jakarta Sans"', 'sans-serif'],
+        sans: ['Inter', '"Plus Jakarta Sans"', 'sans-serif'],
+        inter: ['Inter', 'sans-serif'],
+        heading: ['Inter', '"Plus Jakarta Sans"', 'sans-serif'],
       },
       animation: {
         'spin-slow': 'spin 12s linear infinite',
