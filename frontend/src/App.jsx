@@ -9,9 +9,6 @@ import HowItWorksSection from './components/how-it-works/HowItWorksSection';
 import TeamSection from './components/TeamSection';
 import FeedbackSection from './components/FeedbackSection';
 import FaqSection from './components/faq/FaqSection';
-import VideoCallSection from './components/VideoCallSection';
-import CtaCardsSection from './components/CtaCardsSection';
-import BlogSection from './components/BlogSection';
 import AppointmentSection from './components/AppointmentSection';
 import EmergencyCareSection from './components/emergency/EmergencyCareSection';
 import Footer from './components/Footer';
@@ -135,6 +132,7 @@ export default function App() {
             initialLocation={filterLocation}
             onBackToHome={handleBackToHome}
             onViewMyBookings={handleOpenMyBookings}
+            onVideoConsult={handleOpenVideoConsult}
           />
         )}
 
@@ -208,14 +206,6 @@ export default function App() {
             {/* FAQ — Common Questions */}
             <FaqSection />
 
-            {/* Video Call Consultation Banner */}
-            <VideoCallSection onOpenVideoConsult={handleOpenVideoConsult} />
-
-            {/* 3 Call-To-Action Cards */}
-            <CtaCardsSection />
-
-            {/* Blog & News Section */}
-            <BlogSection />
           </>
         )}
       </main>

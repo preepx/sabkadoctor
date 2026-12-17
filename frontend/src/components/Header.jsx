@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Menu,
   X,
@@ -23,7 +23,6 @@ export default function Header({
   const [specialtiesDropdownOpen, setSpecialtiesDropdownOpen] = useState(false);
   const [loginModalOpen, setLoginModalOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
-  const dropdownTimeoutRef = useRef(null);
 
   const [user, setUser] = useState(() => {
     try {
@@ -51,17 +50,6 @@ export default function Header({
       clearInterval(interval);
     };
   }, []);
-
-  const handleMouseEnterSpecialties = () => {
-    if (dropdownTimeoutRef.current) clearTimeout(dropdownTimeoutRef.current);
-    setSpecialtiesDropdownOpen(true);
-  };
-
-  const handleMouseLeaveSpecialties = () => {
-    dropdownTimeoutRef.current = setTimeout(() => {
-      setSpecialtiesDropdownOpen(false);
-    }, 180);
-  };
 
   const handleSpecialtyClick = (specialtyId) => {
     setSpecialtiesDropdownOpen(false);
@@ -132,27 +120,29 @@ export default function Header({
               </span>
             </button>
 
-            <div
-              className="relative"
-              onMouseEnter={handleMouseEnterSpecialties}
-              onMouseLeave={handleMouseLeaveSpecialties}
-            >
+            <div>
               <button
                 type="button"
                 onClick={() => setSpecialtiesDropdownOpen((prev) => !prev)}
-                className="inline-flex items-center gap-1 text-[15px] font-semibold text-[#0A1D37] hover:text-[#1857D6] transition-colors whitespace-nowrap py-2"
+                className={`inline-flex items-center gap-1 text-[15px] font-semibold transition-colors whitespace-nowrap py-2 ${
+                  specialtiesDropdownOpen
+                    ? 'text-[#1857D6]'
+                    : 'text-[#0A1D37] hover:text-[#1857D6]'
+                }`}
               >
                 <span>Specialties</span>
                 <ChevronDown
-                  className={`w-4 h-4 text-[#0A1D37] transition-transform duration-200 ${
-                    specialtiesDropdownOpen ? 'rotate-180 text-[#1857D6]' : ''
+                  className={`w-4 h-4 transition-transform duration-200 ${
+                    specialtiesDropdownOpen ? 'rotate-180 text-[#1857D6]' : 'text-[#0A1D37]'
                   }`}
                 />
               </button>
 
               <SpecialtiesDropdown
                 isOpen={specialtiesDropdownOpen}
+                onClose={() => setSpecialtiesDropdownOpen(false)}
                 onSelectSpecialty={handleSpecialtyClick}
+                onVideoConsult={onVideoConsultClick}
                 onViewAll={() => {
                   setSpecialtiesDropdownOpen(false);
                   onBookClick && onBookClick();
@@ -210,7 +200,7 @@ export default function Header({
               <button
                 type="button"
                 onClick={() => setLoginModalOpen(true)}
-                className="px-3.5 xl:px-5 py-2 xl:py-2.5 rounded-[10px] border border-[#334155] bg-white text-[#0A1D37] text-[13px] xl:text-[14px] font-semibold hover:bg-slate-50 transition-colors whitespace-nowrap"
+                className="px-3.5 xl:px-4 py-1.5 xl:py-2 rounded-[9px] border border-[#334155] bg-white text-[#0A1D37] text-[12px] xl:text-[13px] font-semibold hover:bg-slate-50 transition-colors whitespace-nowrap"
               >
                 Login / Signup
               </button>
@@ -219,13 +209,13 @@ export default function Header({
             <button
               type="button"
               onClick={onBookClick}
-              className="px-4 xl:px-5 py-2 xl:py-2.5 rounded-[10px] bg-gradient-to-r from-[#0077E6] to-[#2DA8FF] text-white text-[13px] xl:text-[14px] font-semibold shadow-[0_6px_18px_rgba(14,133,242,0.35)] hover:shadow-[0_8px_22px_rgba(14,133,242,0.45)] hover:brightness-105 transition-all inline-flex items-center gap-2 whitespace-nowrap"
+              className="px-3.5 xl:px-4 py-1.5 xl:py-2 rounded-[9px] bg-gradient-to-r from-[#0077E6] to-[#2DA8FF] text-white text-[12px] xl:text-[13px] font-semibold shadow-[0_6px_18px_rgba(14,133,242,0.35)] hover:shadow-[0_8px_22px_rgba(14,133,242,0.45)] hover:brightness-105 transition-all inline-flex items-center gap-1.5 whitespace-nowrap"
             >
               <span>Book Appointment</span>
               <img
                 src="/herosection-assets/Forward arrow.svg"
                 alt=""
-                className="w-[18px] h-[18px]"
+                className="w-4 h-4"
               />
             </button>
           </div>

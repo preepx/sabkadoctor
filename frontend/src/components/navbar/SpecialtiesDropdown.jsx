@@ -1,55 +1,130 @@
-import React from 'react';
-import { ChevronRight } from 'lucide-react';
-import { ALL_SPECIALTIES } from './specialtiesList';
+import React, { useEffect } from 'react';
+import { X, ArrowRight } from 'lucide-react';
+import { SPECIALTY_DEPARTMENTS } from './specialtiesModalData';
+import SpecialtyTile from './SpecialtyTile';
 
 /**
- * Reusable Specialties mega-dropdown for the desktop Navbar.
+ * Horizontally centered Specialties modal popup whose upper border touches the Navbar.
  */
-export default function SpecialtiesDropdown({ isOpen, onSelectSpecialty, onViewAll }) {
+export default function SpecialtiesDropdown({
+  isOpen,
+  onClose,
+  onSelectSpecialty,
+  onViewAll,
+  onVideoConsult,
+}) {
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   return (
-    <div className="absolute left-1/2 -translate-x-1/2 top-full pt-2.5 z-50 w-[640px] max-w-[92vw]">
-      <div className="bg-white rounded-2xl shadow-[0_20px_50px_rgba(10,29,55,0.12)] border border-slate-100 p-5">
-        <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
-          <div>
-            <h4 className="text-sm font-bold text-[#0A1D37]">Medical Specialties</h4>
-            <p className="text-xs text-slate-500">Choose a specialty to find verified doctors</p>
+    <div
+      className="fixed inset-x-0 top-[76px] bottom-0 z-50 bg-slate-900/45 backdrop-blur-[1px] flex justify-center items-start font-inter"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Explore All Medical Specialties & Departments"
+    >
+      <div
+        className="w-full max-w-[820px] mx-4 bg-white rounded-[20px] shadow-[0_24px_60px_rgba(10,29,55,0.22)] overflow-hidden"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Top Blue Gradient Header */}
+        <div className="bg-gradient-to-r from-[#005CE6] via-[#0B7CE6] to-[#4DB8FF] px-6 sm:px-7 py-5 flex items-center justify-between gap-4 relative overflow-hidden">
+          {/* Decorative translucent circle */}
+          <div className="hidden sm:block absolute -right-6 -top-8 w-40 h-40 rounded-full bg-white/15 pointer-events-none" />
+
+          <div className="relative z-10 min-w-0">
+            <h3 className="text-[17px] sm:text-[20px] font-bold text-white leading-snug">
+              Explore All Medical Specialties &amp; Departments
+            </h3>
+            <p className="text-[12px] sm:text-[13px] text-blue-50/90 mt-0.5">
+              Select a department to view doctors, live available slots, or start instant video consult
+            </p>
           </div>
+
+          <div className="relative z-10 flex items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onVideoConsult && onVideoConsult('all');
+              }}
+              className="bg-white hover:bg-blue-50 text-[#0045B9] text-[12px] sm:text-[13px] font-semibold px-4 py-2 rounded-full shadow-sm inline-flex items-center gap-2 transition-colors"
+            >
+              <img src="/specialties-assets/Icon.svg" alt="" className="w-3.5 h-3.5" />
+              <span>Consult Online (60s)</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close specialties popup"
+              className="p-1.5 rounded-full text-slate-900/75 hover:text-slate-900 hover:bg-white/25 transition-colors"
+            >
+              <X className="w-4 h-4 stroke-[2.2]" />
+            </button>
+          </div>
+        </div>
+
+        {/* 12 Specialties 3-Column Grid */}
+        <div className="p-5 sm:p-6 bg-white max-h-[65vh] overflow-y-auto">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            {SPECIALTY_DEPARTMENTS.map((spec) => (
+              <SpecialtyTile
+                key={spec.id}
+                specialty={spec}
+                onSelect={(id) => {
+                  onClose();
+                  onSelectSpecialty(id);
+                }}
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* Bottom Footer Strip */}
+        <div className="bg-[#F8FAFC] border-t border-[#E2ECF5] px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
             onClick={onViewAll}
-            className="text-xs font-semibold text-[#1857D6] hover:text-[#0B7CE6] inline-flex items-center gap-1 transition-colors"
+            className="inline-flex items-center gap-2 text-[12px] sm:text-[13px] font-medium text-[#1D5FD6] hover:underline"
           >
-            View all doctors
-            <ChevronRight className="w-3.5 h-3.5" />
+            <img src="/specialties-assets/Container.svg" alt="" className="w-4 h-4" />
+            <span>Looking for something else?</span>
           </button>
-        </div>
 
-        <div className="grid grid-cols-2 gap-2">
-          {ALL_SPECIALTIES.map((spec) => {
-            const IconComponent = spec.icon;
-            return (
-              <button
-                key={spec.id}
-                type="button"
-                onClick={() => onSelectSpecialty(spec.id)}
-                className="flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-50 transition-colors text-left group"
-              >
-                <span className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 ${spec.color}`}>
-                  <IconComponent className="w-4 h-4" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-[13px] font-semibold text-[#0A1D37] group-hover:text-[#1857D6] transition-colors truncate">
-                    {spec.name}
-                  </span>
-                  <span className="block text-[11px] text-slate-500 truncate">
-                    {spec.symptoms}
-                  </span>
-                </span>
-              </button>
-            );
-          })}
+          <div className="flex items-center gap-4 sm:gap-5">
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onVideoConsult && onVideoConsult('all');
+              }}
+              className="inline-flex items-center gap-2 text-[12px] sm:text-[13px] font-semibold text-[#0A1D37] hover:text-[#1D5FD6] transition-colors"
+            >
+              <img src="/specialties-assets/Icon.svg" alt="" className="w-3.5 h-3.5" />
+              <span>Online Video Call</span>
+            </button>
+
+            <span className="h-4 w-px bg-slate-200 hidden sm:block" />
+
+            <button
+              type="button"
+              onClick={onViewAll}
+              className="inline-flex items-center gap-1.5 text-[12px] sm:text-[13px] font-semibold text-[#0045B9] hover:text-[#1D5FD6] transition-colors"
+            >
+              <span>Browse All Doctors &amp; Slots</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
         </div>
       </div>
     </div>
