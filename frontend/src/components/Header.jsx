@@ -21,7 +21,6 @@ import {
   ArrowRight,
   Sparkles
 } from 'lucide-react';
-import LoginModal from './LoginModal';
 
 export default function Header({ 
   onBookClick, 
@@ -48,6 +47,11 @@ export default function Header({
 
   const [loginModalOpen, setLoginModalOpen] = useState(false);
   const [authMode, setAuthMode] = useState('login'); // 'login' | 'signup'
+  const [loginPhone, setLoginPhone] = useState('');
+  const [signupName, setSignupName] = useState('');
+  const [signupEmail, setSignupEmail] = useState('');
+  const [otpStep, setOtpStep] = useState(false);
+  const [otpValue, setOtpValue] = useState('');
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const [mobileSpecialtiesOpen, setMobileSpecialtiesOpen] = useState(false);
 
@@ -91,7 +95,40 @@ export default function Header({
     }
   };
 
-  const handleLoginSuccess = (userData) => {
+  const handleLoginSubmit = (e) => {
+    e.preventDefault();
+    if (!loginPhone.trim()) return;
+
+    if (!otpStep) {
+      setOtpStep(true);
+      return;
+    }
+
+    const userData = {
+      name: signupName.trim() || 'Rahul Sharma',
+      phone: loginPhone.trim(),
+      email: signupEmail.trim() || 'user@example.com',
+      isLoggedIn: true,
+      loginTime: new Date().toISOString()
+    };
+
+    localStorage.setItem('meditics_user', JSON.stringify(userData));
+    setUser(userData);
+    setLoginModalOpen(false);
+    setOtpStep(false);
+    setLoginPhone('');
+    setSignupName('');
+    setSignupEmail('');
+  };
+
+  const handleDemoInstantLogin = () => {
+    const userData = {
+      name: 'Rahul Sharma',
+      phone: '+91 98765 43210',
+      email: 'rahul.sharma@example.com',
+      isLoggedIn: true,
+      loginTime: new Date().toISOString()
+    };
     localStorage.setItem('meditics_user', JSON.stringify(userData));
     setUser(userData);
     setLoginModalOpen(false);
@@ -463,7 +500,7 @@ export default function Header({
                       <div className="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-xl border border-slate-200 py-2 z-50 animate-in fade-in">
                         <div className="px-4 py-2 border-b border-slate-100">
                           <p className="font-bold text-sm text-slate-900">{user.name}</p>
-                          <p className="text-xs text-slate-500">{user.phone || user.email}</p>
+                          <p className="text-xs text-slate-500">{user.phone}</p>
                         </div>
 
                         <button
@@ -520,14 +557,163 @@ export default function Header({
         </div>
       </header>
 
-      {/* ================= LOGIN / SIGNUP MODAL ================= */}
-      <LoginModal
-        isOpen={loginModalOpen}
-        onClose={() => setLoginModalOpen(false)}
-        authMode={authMode}
-        setAuthMode={setAuthMode}
-        onLoginSuccess={handleLoginSuccess}
-      />
+      {/* ================= LOGIN / SIGNUP MODAL (PRACTO STYLE) ================= */}
+      {loginModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in">
+          <div className="relative w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden border border-slate-200">
+            
+            {/* Modal Header */}
+            <div className="px-6 py-5 bg-[#1B2559] text-white flex items-center justify-between">
+              <div>
+                <h3 className="font-bold text-lg text-white">
+                  {authMode === 'login' ? 'Login to Sabka Doctor' : 'Create an Account'}
+                </h3>
+                <p className="text-xs text-white/70 mt-0.5">
+                  Access your doctor consultations and medical prescriptions
+                </p>
+              </div>
+              <button
+                onClick={() => {
+                  setLoginModalOpen(false);
+                  setOtpStep(false);
+                }}
+                className="p-1 rounded-full text-white/70 hover:text-white hover:bg-white/10"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Modal Body */}
+            <div className="p-6">
+              
+              {/* Tab Selector */}
+              <div className="flex border-b border-slate-200 mb-5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthMode('login');
+                    setOtpStep(false);
+                  }}
+                  className={`flex-1 pb-3 text-sm font-bold text-center border-b-2 transition-colors ${
+                    authMode === 'login'
+                      ? 'border-[#14BEF0] text-[#14BEF0]'
+                      : 'border-transparent text-slate-500 hover:text-slate-800'
+                  }`}
+                >
+                  Login
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthMode('signup');
+                    setOtpStep(false);
+                  }}
+                  className={`flex-1 pb-3 text-sm font-bold text-center border-b-2 transition-colors ${
+                    authMode === 'signup'
+                      ? 'border-[#14BEF0] text-[#14BEF0]'
+                      : 'border-transparent text-slate-500 hover:text-slate-800'
+                  }`}
+                >
+                  Sign Up
+                </button>
+              </div>
+
+              <form onSubmit={handleLoginSubmit} className="space-y-4">
+                
+                {authMode === 'signup' && (
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      Full Name *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={signupName}
+                      onChange={(e) => setSignupName(e.target.value)}
+                      placeholder="e.g. Rahul Sharma"
+                      className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#14BEF0]"
+                    />
+                  </div>
+                )}
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Mobile Number *
+                  </label>
+                  <div className="relative">
+                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-slate-500 font-semibold">
+                      +91
+                    </span>
+                    <input
+                      type="tel"
+                      required
+                      value={loginPhone}
+                      onChange={(e) => setLoginPhone(e.target.value)}
+                      placeholder="98765 43210"
+                      className="w-full pl-12 pr-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#14BEF0]"
+                    />
+                  </div>
+                </div>
+
+                {authMode === 'signup' && (
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      Email Address (Optional)
+                    </label>
+                    <input
+                      type="email"
+                      value={signupEmail}
+                      onChange={(e) => setSignupEmail(e.target.value)}
+                      placeholder="rahul@example.com"
+                      className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#14BEF0]"
+                    />
+                  </div>
+                )}
+
+                {/* OTP Verification step */}
+                {otpStep && (
+                  <div className="p-3 bg-sky-50 rounded-lg border border-sky-100">
+                    <label className="block text-xs font-bold text-sky-900 mb-1">
+                      Enter 4-Digit OTP (Use: 1234)
+                    </label>
+                    <input
+                      type="text"
+                      maxLength={4}
+                      value={otpValue}
+                      onChange={(e) => setOtpValue(e.target.value)}
+                      placeholder="1234"
+                      className="w-full px-3.5 py-2 text-center tracking-widest text-lg font-bold border border-sky-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#14BEF0]"
+                      autoFocus
+                    />
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  className="w-full py-3 bg-[#14BEF0] hover:bg-[#00a8dc] text-white font-bold text-sm rounded-lg shadow-md transition-colors"
+                >
+                  {otpStep ? 'Verify OTP & Login' : 'Send OTP'}
+                </button>
+              </form>
+
+              {/* Quick 1-Click Demo Login Button */}
+              <div className="mt-4 pt-4 border-t border-slate-100 text-center">
+                <p className="text-xs text-slate-400 mb-2">Or test immediately with demo user:</p>
+                <button
+                  type="button"
+                  onClick={handleDemoInstantLogin}
+                  className="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-lg transition-colors flex items-center justify-center gap-2"
+                >
+                  <User className="w-3.5 h-3.5 text-[#14BEF0]" />
+                  <span>1-Click Instant Demo Login (Rahul Sharma)</span>
+                </button>
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+      )}
 
       {/* ================= MOBILE MENU DRAWER ================= */}
       {mobileMenuOpen && (
@@ -562,7 +748,7 @@ export default function Header({
                 <div className="p-3 mb-3 bg-sky-50 rounded-lg flex items-center justify-between">
                   <div>
                     <span className="text-xs font-bold text-slate-900 block">{user.name}</span>
-                    <span className="text-[11px] text-slate-500">{user.phone || user.email}</span>
+                    <span className="text-[11px] text-slate-500">{user.phone}</span>
                   </div>
                   <button
                     onClick={handleLogout}
