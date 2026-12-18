@@ -29,7 +29,7 @@ export default function FeedbackSection() {
       id="feedback"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
-      className="py-14 sm:py-16 lg:py-20 bg-[#FAFBFD] font-inter relative overflow-hidden"
+      className="pt-12 pb-8 sm:pt-14 sm:pb-10 lg:pt-16 lg:pb-10 bg-[#FAFBFD] font-inter relative overflow-hidden"
     >
       {/* Subtle ambient circles matching Figma */}
       <div className="hidden lg:block absolute -top-12 -right-12 w-56 h-56 rounded-full bg-[#EAF3FC] opacity-70 pointer-events-none" />

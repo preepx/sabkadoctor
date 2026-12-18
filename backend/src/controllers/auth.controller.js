@@ -1,0 +1,266 @@
+import crypto from 'crypto';
+import bcrypt from 'bcryptjs';
+import env from '../config/env.js';
+import User from '../models/User.model.js';
+import Otp from '../models/Otp.model.js';
+import { sendOtpEmail } from '../services/email.service.js';
+import { generateAuthToken } from '../services/token.service.js';
+import {
+  normalizeAndValidateIndianMobile,
+  validateEmail,
+  validatePassword,
+} from '../middlewares/validate.middleware.js';
+import { ApiError } from '../utils/ApiError.js';
+import { ApiResponse } from '../utils/ApiResponse.js';
+import { asyncHandler } from '../utils/asyncHandler.js';
+
+function generateSixDigitOtp() {
+  return String(crypto.randomInt(100000, 1000000));
+}
+
+async function createAndSendOtp({ email, purpose, recipientName }) {
+  const otp = generateSixDigitOtp();
+  const otpHash = await bcrypt.hash(otp, 10);
+  const expiresAt = new Date(Date.now() + env.otpExpiryMinutes * 60 * 1000);
+
+  await Otp.deleteMany({ email, purpose });
+  await Otp.create({ email, otpHash, purpose, expiresAt });
+
+  return sendOtpEmail({
+    to: email,
+    otp,
+    purpose,
+    recipientName,
+  });
+}
+
+async function verifyStoredOtp({ email, purpose, otp, deleteOnSuccess = true }) {
+  if (!otp || !/^\d{6}$/.test(String(otp).trim())) {
+    throw new ApiError(400, 'Please enter a valid 6-digit OTP.');
+  }
+
+  const record = await Otp.findOne({ email, purpose }).sort({ createdAt: -1 });
+  if (!record || record.expiresAt < new Date()) {
+    throw new ApiError(400, 'OTP has expired or is invalid. Please request a new one.');
+  }
+
+  const isMatch = await bcrypt.compare(String(otp).trim(), record.otpHash);
+  if (!isMatch) {
+    throw new ApiError(400, 'Incorrect OTP. Please check and try again.');
+  }
+
+  if (deleteOnSuccess) {
+    await Otp.deleteMany({ email, purpose });
+  }
+}
+
+/**
+ * POST /api/auth/signup/send-otp
+ * Validates signup details, checks email uniqueness, and sends OTP via Resend.
+ */
+export const signupSendOtp = asyncHandler(async (req, res) => {
+  const fullName = String(req.body.fullName || '').trim();
+  if (fullName.length < 2) {
+    throw new ApiError(400, 'Please enter your full name.');
+  }
+
+  const email = validateEmail(req.body.email);
+  const mobileNumber = normalizeAndValidateIndianMobile(req.body.mobileNumber);
+  validatePassword(req.body.password, 'Password');
+
+  const existingUser = await User.findOne({ email });
+  if (existingUser) {
+    throw new ApiError(409, 'An account with this email already exists. Please log in.');
+  }
+
+  const emailResult = await createAndSendOtp({
+    email,
+    purpose: 'signup',
+    recipientName: fullName,
+  });
+
+  res.status(200).json(
+    new ApiResponse(
+      200,
+      {
+        email,
+        mobileNumber,
+        ...(emailResult.devOtp ? { devOtp: emailResult.devOtp } : {}),
+      },
+      'Verification OTP sent to your email.'
+    )
+  );
+});
+
+/**
+ * POST /api/auth/signup/verify-otp
+ * Verifies the email OTP, creates the user in MongoDB, and returns a JWT token.
+ */
+export const signupVerifyOtp = asyncHandler(async (req, res) => {
+  const fullName = String(req.body.fullName || '').trim();
+  if (fullName.length < 2) {
+    throw new ApiError(400, 'Please enter your full name.');
+  }
+
+  const email = validateEmail(req.body.email);
+  const mobileNumber = normalizeAndValidateIndianMobile(req.body.mobileNumber);
+  const password = validatePassword(req.body.password, 'Password');
+
+  const existingUser = await User.findOne({ email });
+  if (existingUser) {
+    throw new ApiError(409, 'An account with this email already exists. Please log in.');
+  }
+
+  await verifyStoredOtp({
+    email,
+    purpose: 'signup',
+    otp: req.body.otp,
+  });
+
+  const user = await User.create({
+    fullName,
+    email,
+    mobileNumber,
+    password,
+    isEmailVerified: true,
+  });
+
+  const token = generateAuthToken(user);
+
+  res.status(201).json(
+    new ApiResponse(
+      201,
+      {
+        token,
+        user: user.toSafeObject(),
+      },
+      'Account created and verified successfully.'
+    )
+  );
+});
+
+/**
+ * POST /api/auth/login
+ * Authenticates an existing user using Email and Password only.
+ */
+export const login = asyncHandler(async (req, res) => {
+  const email = validateEmail(req.body.email);
+  const password = validatePassword(req.body.password, 'Password');
+
+  const user = await User.findOne({ email }).select('+password');
+  if (!user) {
+    throw new ApiError(401, 'Invalid email or password.');
+  }
+
+  const isPasswordValid = await user.comparePassword(password);
+  if (!isPasswordValid) {
+    throw new ApiError(401, 'Invalid email or password.');
+  }
+
+  const token = generateAuthToken(user);
+
+  res.status(200).json(
+    new ApiResponse(
+      200,
+      {
+        token,
+        user: user.toSafeObject(),
+      },
+      'Logged in successfully.'
+    )
+  );
+});
+
+/**
+ * POST /api/auth/forgot-password/send-otp
+ * Verifies the email exists and sends a password-reset OTP via Resend.
+ */
+export const forgotPasswordSendOtp = asyncHandler(async (req, res) => {
+  const email = validateEmail(req.body.email);
+
+  const user = await User.findOne({ email });
+  if (!user) {
+    throw new ApiError(404, 'No account found with this email address.');
+  }
+
+  const emailResult = await createAndSendOtp({
+    email,
+    purpose: 'forgot-password',
+    recipientName: user.fullName,
+  });
+
+  res.status(200).json(
+    new ApiResponse(
+      200,
+      {
+        email,
+        ...(emailResult.devOtp ? { devOtp: emailResult.devOtp } : {}),
+      },
+      'Password reset OTP sent to your email.'
+    )
+  );
+});
+
+/**
+ * POST /api/auth/forgot-password/verify-otp
+ * Verifies the password-reset OTP before showing the new password step.
+ */
+export const forgotPasswordVerifyOtp = asyncHandler(async (req, res) => {
+  const email = validateEmail(req.body.email);
+
+  const user = await User.findOne({ email });
+  if (!user) {
+    throw new ApiError(404, 'No account found with this email address.');
+  }
+
+  await verifyStoredOtp({
+    email,
+    purpose: 'forgot-password',
+    otp: req.body.otp,
+    deleteOnSuccess: false,
+  });
+
+  res.status(200).json(new ApiResponse(200, { email }, 'OTP verified successfully.'));
+});
+
+/**
+ * POST /api/auth/forgot-password/reset
+ * Verifies OTP, checks password confirmation, and updates the user's password.
+ */
+export const forgotPasswordReset = asyncHandler(async (req, res) => {
+  const email = validateEmail(req.body.email);
+  const newPassword = validatePassword(req.body.newPassword, 'New password');
+  const confirmPassword = String(req.body.confirmPassword || '');
+
+  if (newPassword !== confirmPassword) {
+    throw new ApiError(400, 'New password and confirm password do not match.');
+  }
+
+  const user = await User.findOne({ email }).select('+password');
+  if (!user) {
+    throw new ApiError(404, 'No account found with this email address.');
+  }
+
+  await verifyStoredOtp({
+    email,
+    purpose: 'forgot-password',
+    otp: req.body.otp,
+  });
+
+  user.password = newPassword;
+  await user.save();
+
+  res.status(200).json(
+    new ApiResponse(200, null, 'Password has been reset successfully.')
+  );
+});
+
+/**
+ * GET /api/auth/me
+ * Returns the authenticated user's profile.
+ */
+export const getMe = asyncHandler(async (req, res) => {
+  res.status(200).json(
+    new ApiResponse(200, { user: req.user.toSafeObject() }, 'Profile fetched successfully.')
+  );
+});

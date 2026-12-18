@@ -10,7 +10,7 @@ export default function FaqSection() {
   const [openIndex, setOpenIndex] = useState(0);
 
   return (
-    <section id="faq" className="py-14 sm:py-16 lg:py-20 bg-[#FAFBFD] font-inter relative overflow-hidden">
+    <section id="faq" className="pt-8 pb-14 sm:pt-10 sm:pb-16 lg:pt-10 lg:pb-16 bg-[#FAFBFD] font-inter relative overflow-hidden">
       {/* Subtle ambient circles matching Figma */}
       <div className="hidden lg:block absolute -top-12 -right-12 w-56 h-56 rounded-full bg-[#EAF3FC] opacity-70 pointer-events-none" />
       <div className="hidden lg:block absolute -bottom-16 -left-16 w-60 h-60 rounded-full bg-[#EAF3FC] opacity-60 pointer-events-none" />

@@ -1,0 +1,36 @@
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import morgan from 'morgan';
+import env from './config/env.js';
+import apiRoutes from './routes/index.js';
+import {
+  notFoundHandler,
+  globalErrorHandler,
+} from './middlewares/error.middleware.js';
+
+const app = express();
+
+// Security & HTTP middlewares
+app.use(helmet());
+app.use(
+  cors({
+    origin: env.clientUrl,
+    credentials: true,
+  })
+);
+app.use(express.json({ limit: '10kb' }));
+app.use(express.urlencoded({ extended: true }));
+
+if (env.nodeEnv === 'development') {
+  app.use(morgan('dev'));
+}
+
+// Mount API routes
+app.use('/api', apiRoutes);
+
+// 404 & Global error handlers
+app.use(notFoundHandler);
+app.use(globalErrorHandler);
+
+export default app;

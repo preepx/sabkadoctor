@@ -1,34 +1,34 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { 
-  doctorsList 
+import {
+  doctorsList
 } from '../data/doctorsData';
 import FindDoctorHero from '../components/find-doctor/FindDoctorHero';
 import DoctorFilterCard from '../components/find-doctor/DoctorFilterCard';
 import FindDoctorCard from '../components/find-doctor/FindDoctorCard';
-import { 
-  Calendar as CalendarIcon, 
-  MapPin, 
-  Stethoscope, 
-  Clock, 
-  Star, 
-  CheckCircle2, 
-  User, 
-  Phone, 
-  Mail, 
-  ArrowRight, 
-  ArrowLeft, 
-  Printer, 
-  Building2, 
-  Video, 
-  ChevronRight, 
-  ShieldCheck, 
+import {
+  Calendar as CalendarIcon,
+  MapPin,
+  Stethoscope,
+  Clock,
+  Star,
+  CheckCircle2,
+  User,
+  Phone,
+  Mail,
+  ArrowRight,
+  ArrowLeft,
+  Printer,
+  Building2,
+  Video,
+  ChevronRight,
+  ShieldCheck,
   Award,
   CalendarCheck
 } from 'lucide-react';
 
-export default function DoctorBookingPage({ 
-  preSelectedDoctorId = null, 
-  initialSpecialty = 'all', 
+export default function DoctorBookingPage({
+  preSelectedDoctorId = null,
+  initialSpecialty = 'all',
   initialLocation = 'all',
   onBackToHome,
   onViewMyBookings,
@@ -38,7 +38,7 @@ export default function DoctorBookingPage({
   const [selectedLocation, setSelectedLocation] = useState(initialLocation);
   const [searchDoctorName, setSearchDoctorName] = useState('');
   const [quickFilterTab, setQuickFilterTab] = useState('all');
-  
+
   // Selected doctor state
   const [selectedDoctor, setSelectedDoctor] = useState(() => {
     if (preSelectedDoctorId) {
@@ -83,7 +83,7 @@ export default function DoctorBookingPage({
     return doctorsList.filter(doc => {
       const matchSpecialty = selectedSpecialty === 'all' || doc.specialtyId === selectedSpecialty;
       const matchLocation = selectedLocation === 'all' || doc.locationId === selectedLocation;
-      const matchName = !searchDoctorName || 
+      const matchName = !searchDoctorName ||
         doc.name.toLowerCase().includes(searchDoctorName.toLowerCase()) ||
         doc.specialtyName.toLowerCase().includes(searchDoctorName.toLowerCase()) ||
         doc.city.toLowerCase().includes(searchDoctorName.toLowerCase());
@@ -130,7 +130,7 @@ export default function DoctorBookingPage({
 
     const bookingId = 'MED-' + Math.floor(100000 + Math.random() * 900000);
     const tokenNumber = Math.floor(1 + Math.random() * 25);
-    
+
     const bookingRecord = {
       bookingId,
       tokenNumber,
@@ -228,11 +228,10 @@ export default function DoctorBookingPage({
                       }
                       setQuickFilterTab(tab.id);
                     }}
-                    className={`px-4 py-2 rounded-full text-[12px] sm:text-[13px] font-semibold transition-all ${
-                      isActive
+                    className={`px-4 py-2 rounded-full text-[12px] sm:text-[13px] font-semibold transition-all ${isActive
                         ? 'bg-[#1469EE] text-white shadow-sm'
                         : 'bg-white text-[#0A1D37] border border-[#E2ECF5] hover:border-[#1469EE]/40'
-                    }`}
+                      }`}
                   >
                     {tab.label}
                   </button>
@@ -275,10 +274,10 @@ export default function DoctorBookingPage({
         {/* ================= VIEW 2: DOCTOR PROFILE & SLOT PICKER PAGE ================= */}
         {step === 'select-slot' && selectedDoctor && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            
+
             {/* Left Doctor Overview Profile Sidebar (4 Cols) */}
             <div className="lg:col-span-4 bg-white rounded-3xl p-6 sm:p-7 shadow-md border border-slate-200 space-y-6">
-              
+
               <div className="text-center">
                 <img
                   src={selectedDoctor.img}
@@ -349,7 +348,7 @@ export default function DoctorBookingPage({
 
             {/* Right Slot Picker & Form Area (8 Cols) */}
             <div className="lg:col-span-8 bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-slate-200 space-y-8">
-              
+
               <div>
                 <span className="text-xs font-bold uppercase tracking-widest text-[#0D6DFD] block mb-1">
                   Slot Booking
@@ -368,11 +367,10 @@ export default function DoctorBookingPage({
                   <button
                     type="button"
                     onClick={() => setConsultType('in-person')}
-                    className={`p-4 rounded-2xl border text-left flex items-center gap-3.5 transition-all ${
-                      consultType === 'in-person'
+                    className={`p-4 rounded-2xl border text-left flex items-center gap-3.5 transition-all ${consultType === 'in-person'
                         ? 'border-[#0D6DFD] bg-blue-50/60 ring-2 ring-[#0D6DFD]/20 text-[#041C33]'
                         : 'border-slate-200 hover:border-slate-300 text-slate-700'
-                    }`}
+                      }`}
                   >
                     <div className="w-10 h-10 rounded-xl bg-blue-100 text-[#0D6DFD] flex items-center justify-center flex-shrink-0">
                       <Building2 className="w-5 h-5" />
@@ -386,11 +384,10 @@ export default function DoctorBookingPage({
                   <button
                     type="button"
                     onClick={() => setConsultType('video')}
-                    className={`p-4 rounded-2xl border text-left flex items-center gap-3.5 transition-all ${
-                      consultType === 'video'
+                    className={`p-4 rounded-2xl border text-left flex items-center gap-3.5 transition-all ${consultType === 'video'
                         ? 'border-[#0D6DFD] bg-blue-50/60 ring-2 ring-[#0D6DFD]/20 text-[#041C33]'
                         : 'border-slate-200 hover:border-slate-300 text-slate-700'
-                    }`}
+                      }`}
                   >
                     <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center flex-shrink-0">
                       <Video className="w-5 h-5" />
@@ -434,11 +431,10 @@ export default function DoctorBookingPage({
                           setSelectedDate(d.dateStr);
                           setSelectedSlot('');
                         }}
-                        className={`flex-shrink-0 px-4 py-3 rounded-2xl text-center border transition-all ${
-                          isSelected
+                        className={`flex-shrink-0 px-4 py-3 rounded-2xl text-center border transition-all ${isSelected
                             ? 'bg-[#0D6DFD] text-white border-[#0D6DFD] shadow-lg scale-105'
                             : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
-                        }`}
+                          }`}
                       >
                         <span className="block text-[11px] font-semibold opacity-90">{d.label}</span>
                         <span className="block text-base font-extrabold">{d.dayNum} {d.month}</span>
@@ -466,11 +462,10 @@ export default function DoctorBookingPage({
                         key={i}
                         type="button"
                         onClick={() => setSelectedSlot(slot)}
-                        className={`px-3 py-2.5 rounded-xl text-xs font-bold border transition-all ${
-                          selectedSlot === slot
+                        className={`px-3 py-2.5 rounded-xl text-xs font-bold border transition-all ${selectedSlot === slot
                             ? 'bg-[#041C33] text-[#DBE9A1] border-[#041C33] shadow-lg scale-105'
                             : 'bg-slate-50 hover:bg-blue-50 text-slate-800 border-slate-200 hover:border-[#0D6DFD]'
-                        }`}
+                          }`}
                       >
                         {slot}
                       </button>
@@ -489,11 +484,10 @@ export default function DoctorBookingPage({
                         key={i}
                         type="button"
                         onClick={() => setSelectedSlot(slot)}
-                        className={`px-3 py-2.5 rounded-xl text-xs font-bold border transition-all ${
-                          selectedSlot === slot
+                        className={`px-3 py-2.5 rounded-xl text-xs font-bold border transition-all ${selectedSlot === slot
                             ? 'bg-[#041C33] text-[#DBE9A1] border-[#041C33] shadow-lg scale-105'
                             : 'bg-slate-50 hover:bg-blue-50 text-slate-800 border-slate-200 hover:border-[#0D6DFD]'
-                        }`}
+                          }`}
                       >
                         {slot}
                       </button>
@@ -512,11 +506,10 @@ export default function DoctorBookingPage({
                         key={i}
                         type="button"
                         onClick={() => setSelectedSlot(slot)}
-                        className={`px-3 py-2.5 rounded-xl text-xs font-bold border transition-all ${
-                          selectedSlot === slot
+                        className={`px-3 py-2.5 rounded-xl text-xs font-bold border transition-all ${selectedSlot === slot
                             ? 'bg-[#041C33] text-[#DBE9A1] border-[#041C33] shadow-lg scale-105'
                             : 'bg-slate-50 hover:bg-blue-50 text-slate-800 border-slate-200 hover:border-[#0D6DFD]'
-                        }`}
+                          }`}
                       >
                         {slot}
                       </button>
@@ -620,11 +613,10 @@ export default function DoctorBookingPage({
                     <button
                       type="submit"
                       disabled={!selectedSlot}
-                      className={`inline-flex items-center gap-2 px-8 py-4 rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-xl ${
-                        selectedSlot
+                      className={`inline-flex items-center gap-2 px-8 py-4 rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-xl ${selectedSlot
                           ? 'bg-[#0D6DFD] hover:bg-[#041C33] text-white hover:scale-105'
                           : 'bg-slate-200 text-slate-400 cursor-not-allowed'
-                      }`}
+                        }`}
                     >
                       <span>CONFIRM & BOOK SLOT</span>
                       <CheckCircle2 className="w-4 h-4" />
@@ -641,7 +633,7 @@ export default function DoctorBookingPage({
         {/* ================= VIEW 3: CONFIRMED BOOKING PASS ================= */}
         {step === 'confirmation' && confirmedBooking && (
           <div className="max-w-2xl mx-auto space-y-6 animate-in fade-in">
-            
+
             <div className="text-center space-y-2 py-4">
               <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto shadow-md">
                 <CheckCircle2 className="w-10 h-10" />

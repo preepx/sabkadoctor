@@ -14,8 +14,12 @@ out/
 
 # Environment variables & credentials
 .env
+*/.env
 .env.*
+*/.env.*
+.envexample
 !.env.example
+!*/.env.example
 *.local
 
 # Logs

@@ -12,7 +12,7 @@ const TRACK_LABEL_COLORS = {
  */
 export default function HowItWorksSection() {
   return (
-    <section id="services" className="bg-[#FAFBFD] py-14 sm:py-16 lg:py-20 font-inter">
+    <section id="services" className="bg-[#FAFBFD] pt-10 pb-14 sm:pt-12 sm:pb-16 lg:pt-12 lg:pb-16 font-inter">
       <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="mb-10 sm:mb-12">
