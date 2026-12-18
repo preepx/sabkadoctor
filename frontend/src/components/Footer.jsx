@@ -1,165 +1,154 @@
-import React, { useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import React from 'react';
+import QuickLinkItem from './footer/QuickLinkItem';
+import NewsletterCard from './footer/NewsletterCard';
+
+const QUICK_LINKS = [
+  {
+    title: 'General Health Check-Ups',
+    href: '#appointment',
+    iconSrc: '/footer-assests/General Health Check-Ups icon.svg',
+  },
+  {
+    title: 'Stress & Lifestyle Counseling',
+    href: '#services',
+    iconSrc: '/footer-assests/Stress & Lifestyle Counseling icon.svg',
+  },
+  {
+    title: 'Vaccinations & Immunizations',
+    href: '#services',
+    iconSrc: '/footer-assests/Vaccinations & Immunizations icon.svg',
+  },
+  {
+    title: 'Referral to Specialists',
+    href: '#team',
+    iconSrc: '/footer-assests/Referral to Specialists icon.svg',
+  },
+  {
+    title: 'Emergency 24/7 Care',
+    href: '#footer',
+    iconSrc: '/footer-assests/7 Care icon.svg',
+  },
+];
+
+const TOP_SOCIALS = [
+  { name: 'LinkedIn', href: '#footer', iconSrc: '/footer-assests/devicon_linkedin.svg', sizeClass: 'w-5 h-5' },
+  { name: 'Facebook', href: '#footer', iconSrc: '/footer-assests/Facebook logo.svg', sizeClass: 'w-5 h-5' },
+  { name: 'X', href: '#footer', iconSrc: '/footer-assests/PayPal.svg', sizeClass: 'w-6 h-6' },
+  { name: 'YouTube', href: '#footer', iconSrc: '/footer-assests/PayPal (1).svg', sizeClass: 'w-6 h-6' },
+];
+
+const BOTTOM_SOCIALS = [
+  { name: 'Facebook', href: '#footer', iconSrc: '/footer-assests/Facebook logo.svg' },
+  { name: 'X', href: '#footer', iconSrc: '/footer-assests/X (Twitter) logo.svg' },
+  { name: 'YouTube', href: '#footer', iconSrc: '/footer-assests/YouTube logo.svg' },
+  { name: 'LinkedIn', href: '#footer', iconSrc: '/footer-assests/LinkedIn logo.svg' },
+];
 
 export default function Footer() {
-  const [email, setEmail] = useState('');
-  const [subscribed, setSubscribed] = useState(false);
-
-  const handleSubscribe = (e) => {
-    e.preventDefault();
-    if (!email) return;
-    setSubscribed(true);
-    setTimeout(() => {
-      setSubscribed(false);
-      setEmail('');
-    }, 3000);
-  };
-
-  const quickLinks = [
-    { title: 'General Health Check-Ups', href: '#services' },
-    { title: 'Stress & Lifestyle Counseling', href: '#services' },
-    { title: 'Vaccinations & Immunizations', href: '#services' },
-    { title: 'Referral to Specialists', href: '#services' },
-    { title: 'Emergency 24/7 Care', href: '#services' },
-  ];
-
   return (
-    <footer id="footer" className="relative bg-[#041C33] text-white pt-16 sm:pt-20 pb-20 md:pb-8 overflow-hidden">
-      {/* Background overlay */}
-      <div 
-        className="absolute inset-0 bg-cover bg-center opacity-10 pointer-events-none"
-        style={{ backgroundImage: `url('/assets/img/footer-2-bg.jpg')` }}
-      />
+    <footer id="footer" className="font-inter">
+      {/* Top Footer Area */}
+      <div className="bg-gradient-to-br from-[#F3F8FD] via-[#EBF4FC] to-[#D8EBFA] pt-14 pb-12 sm:pt-16 sm:pb-14">
+        <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8 items-start">
+            {/* Column 1: Brand & Our Socials */}
+            <div className="lg:col-span-4">
+              <a href="#" className="inline-block focus:outline-none">
+                <img
+                  src="/footer-assests/Sabka Doctor · Navbar brand.svg"
+                  alt="Sabka Doctor"
+                  className="h-[42px] w-auto object-contain"
+                />
+              </a>
 
-      {/* Decorative Vector */}
-      <img
-        src="/assets/img/footer-2-vector.svg"
-        alt=""
-        className="absolute bottom-4 right-4 w-48 h-48 opacity-15 pointer-events-none"
-      />
+              <p className="text-[13px] sm:text-[14px] text-[#475569] leading-relaxed max-w-[330px] mt-4">
+                Sabka Doctor is India&apos;s premier digital healthcare platform providing instant
+                online video consultations with verified doctors in 60 seconds and seamless
+                in-clinic appointment booking.
+              </p>
 
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 relative z-10">
-        
-        {/* Top Footer: 3 Columns */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-12 pb-16 border-b border-white/10">
-          
-          {/* Col 1: About & Payment Partners */}
-          <div className="lg:col-span-5 space-y-6">
-            <a href="#" className="inline-block select-none">
-              <div className="flex items-center">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#14BEF0] mr-1.5" />
-                <span className="text-2xl font-black tracking-tight text-white">
-                  sabka<span className="text-[#14BEF0]">doctor</span>
+              <div className="mt-6">
+                <span className="block text-[11px] font-bold uppercase tracking-[0.06em] text-[#475569] mb-3">
+                  OUR SOCIALS:
                 </span>
-                <span className="w-2.5 h-2.5 rounded-full bg-[#14BEF0] ml-1.5" />
+                <div className="flex items-center gap-4">
+                  {TOP_SOCIALS.map((social) => (
+                    <a
+                      key={social.name}
+                      href={social.href}
+                      aria-label={social.name}
+                      className="inline-flex items-center justify-center hover:scale-110 transition-transform"
+                    >
+                      <img
+                        src={social.iconSrc}
+                        alt={social.name}
+                        className={`${social.sizeClass} object-contain`}
+                      />
+                    </a>
+                  ))}
+                </div>
               </div>
-            </a>
+            </div>
 
-            <p className="text-slate-300 text-sm leading-relaxed max-w-sm">
-              Sabka Doctor is India's premier digital healthcare platform providing instant online video consultations with verified doctors in 60 seconds and seamless in-clinic appointment booking.
-            </p>
-
-            {/* Payment Partners */}
-            <div className="pt-2">
-              <span className="text-xs uppercase font-bold tracking-wider text-[#DBE9A1] block mb-3">
-                Payment Partners:
-              </span>
-              <div className="flex flex-wrap items-center gap-3">
-                {[1, 2, 3, 4, 5].map((idx) => (
-                  <div key={idx} className="bg-white/10 hover:bg-white/20 p-2 rounded-lg transition-colors">
-                    <img
-                      src={`/assets/img/payment-method-${idx}.png`}
-                      alt={`Payment method ${idx}`}
-                      className="h-5 w-auto object-contain"
-                    />
-                  </div>
+            {/* Column 2: Quick Links */}
+            <div className="lg:col-span-4">
+              <h3 className="text-[18px] font-bold text-[#0A1D37] mb-4">
+                Quick Links
+              </h3>
+              <div className="space-y-2.5 max-w-[340px]">
+                {QUICK_LINKS.map((link) => (
+                  <QuickLinkItem
+                    key={link.title}
+                    title={link.title}
+                    href={link.href}
+                    iconSrc={link.iconSrc}
+                  />
                 ))}
               </div>
             </div>
+
+            {/* Column 3: Join The Newsletter */}
+            <div className="lg:col-span-4 md:col-span-2 lg:col-span-4">
+              <NewsletterCard />
+            </div>
           </div>
-
-          {/* Col 2: Quick Links */}
-          <div className="lg:col-span-3 space-y-4">
-            <h3 className="text-lg font-bold text-white tracking-wide">
-              Quick Links
-            </h3>
-            <ul className="space-y-2.5">
-              {quickLinks.map((link, idx) => (
-                <li key={idx}>
-                  <a
-                    href={link.href}
-                    className="text-slate-300 hover:text-[#DBE9A1] text-sm transition-colors flex items-center gap-1.5"
-                  >
-                    <span className="text-[#0D6DFD]">›</span> {link.title}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Col 3: Newsletter */}
-          <div className="lg:col-span-4 space-y-4">
-            <h3 className="text-lg font-bold text-white tracking-wide">
-              Join The Newsletter
-            </h3>
-            <p className="text-slate-300 text-sm leading-relaxed">
-              Want to be notified about our services and health advisories? Just sign up and we'll keep you updated.
-            </p>
-
-            {subscribed ? (
-              <div className="bg-[#DBE9A1] text-[#041C33] p-3 rounded-lg text-xs font-bold">
-                Thank you! You have successfully subscribed to our newsletter.
-              </div>
-            ) : (
-              <form onSubmit={handleSubscribe} className="space-y-3">
-                <div className="relative">
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="Your Email Address"
-                    className="w-full px-4 py-3.5 bg-white/10 border border-white/20 rounded-xl text-sm placeholder-slate-400 text-white focus:outline-none focus:ring-2 focus:ring-[#0D6DFD]"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  className="w-full inline-flex items-center justify-center gap-2 bg-[#0D6DFD] hover:bg-[#DBE9A1] text-white hover:text-[#041C33] px-6 py-3.5 rounded text-xs font-bold tracking-wider uppercase transition-all shadow-lg group"
-                >
-                  <span>SUBSCRIBE</span>
-                  <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </button>
-              </form>
-            )}
-          </div>
-
         </div>
+      </div>
 
-        {/* Bottom Bar: Copyright, Socials, Legal */}
-        <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-          <p>
-            &copy; {new Date().getFullYear()} <span className="text-white font-semibold">Sabka Doctor</span>. All Rights Reserved.
+      {/* Bottom Copyright Bar */}
+      <div className="bg-white border-t border-[#E2ECF5] py-5 pb-20 md:pb-5">
+        <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
+          <p className="text-[12px] sm:text-[13px] text-[#64748B] text-center md:text-left">
+            &copy; 2026 <span className="font-bold text-[#0A1D37]">Sabka Doctor.</span> All Rights Reserved.
           </p>
 
-          {/* Social Icons */}
-          <div className="flex items-center gap-2.5">
-            {['FB', 'TW', 'YT', 'IN'].map((soc, i) => (
+          {/* Center Blue-Tinted Social Circles */}
+          <div className="flex items-center gap-3">
+            {BOTTOM_SOCIALS.map((social) => (
               <a
-                key={i}
-                href="#"
-                className="w-8 h-8 rounded-full bg-white/10 hover:bg-[#0D6DFD] text-white flex items-center justify-center text-[11px] font-bold transition-colors"
+                key={social.name}
+                href={social.href}
+                aria-label={social.name}
+                className="w-9 h-9 rounded-full bg-[#EDF3FD] hover:bg-[#DCE9FC] flex items-center justify-center transition-colors"
               >
-                {soc}
+                <img
+                  src={social.iconSrc}
+                  alt={social.name}
+                  className="w-4 h-4 object-contain"
+                />
               </a>
             ))}
           </div>
 
-          <div className="flex items-center gap-5">
-            <a href="#" className="hover:text-white transition-colors">Terms of use</a>
-            <a href="#" className="hover:text-white transition-colors">Privacy Environmental Policy</a>
+          <div className="flex items-center gap-5 text-[12px] sm:text-[13px] text-[#64748B]">
+            <a href="#footer" className="hover:text-[#0A1D37] transition-colors">
+              Terms of use
+            </a>
+            <a href="#footer" className="hover:text-[#0A1D37] transition-colors">
+              Privacy Environmental Policy
+            </a>
           </div>
         </div>
-
       </div>
     </footer>
   );
