@@ -63,6 +63,7 @@ export default function Header({
 
   const handleLogout = () => {
     localStorage.removeItem('meditics_user');
+    localStorage.removeItem('meditics_token');
     setUser(null);
     setUserDropdownOpen(false);
     setMobileMenuOpen(false);
