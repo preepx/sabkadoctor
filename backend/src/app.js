@@ -10,6 +10,7 @@ import {
 } from './middlewares/error.middleware.js';
 
 const app = express();
+app.set('trust proxy', 1);
 
 // Security & HTTP middlewares
 app.use(helmet());

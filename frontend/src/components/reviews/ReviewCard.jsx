@@ -24,12 +24,12 @@ const CARD_THEMES = {
 /**
  * Reusable verified patient review card matching the Figma design.
  */
-export default function ReviewCard({ review, variant = 'blue' }) {
+export default function ReviewCard({ review, variant = 'blue', className = '' }) {
   const theme = CARD_THEMES[variant] || CARD_THEMES.blue;
 
   return (
     <article
-      className={`bg-white rounded-[18px] ${theme.border} shadow-[0_10px_30px_rgba(15,23,42,0.05)] p-6 flex flex-col justify-between transition-all duration-300`}
+      className={`bg-white rounded-[18px] ${theme.border} shadow-[0_10px_30px_rgba(15,23,42,0.05)] p-6 flex flex-col justify-between transition-all duration-300 ${className}`}
     >
       <div>
         {/* Top Row: Quote Icon Badge + 5 Stars */}

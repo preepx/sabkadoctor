@@ -1,31 +1,18 @@
 import React from 'react';
 
-const THEME_STYLES = {
-  blue: {
-    cardBg: 'bg-[#EEF4FC]',
-    numberColor: 'text-[#3B5BDB]',
-  },
-  green: {
-    cardBg: 'bg-[#EDF6F1]',
-    numberColor: 'text-[#4A8B74]',
-  },
-};
-
 /**
- * Reusable numbered step card for the "How It Works" section.
+ * Reusable centered white step card for the "How It Works" section matching the Figma design.
  */
-export default function StepCard({ number, title, description, theme = 'blue' }) {
-  const styles = THEME_STYLES[theme] || THEME_STYLES.blue;
-
+export default function StepCard({ number, title, description }) {
   return (
-    <div className={`${styles.cardBg} rounded-[16px] p-6 sm:p-7 transition-transform duration-200 hover:-translate-y-0.5`}>
-      <div className={`text-[30px] sm:text-[34px] font-bold leading-none ${styles.numberColor} mb-4`}>
+    <div className="bg-white rounded-[18px] shadow-[0_12px_32px_rgba(10,29,55,0.12)] px-6 py-7 text-center flex flex-col items-center transition-transform duration-200 hover:-translate-y-0.5">
+      <div className="text-[28px] sm:text-[32px] font-bold leading-none text-[#2563EB] mb-3.5">
         {number}
       </div>
-      <h4 className="text-[16px] sm:text-[17px] font-bold text-[#0A1D37] leading-snug mb-2">
+      <h4 className="text-[15px] sm:text-[16px] font-bold text-[#0A1D37] leading-snug mb-2">
         {title}
       </h4>
-      <p className="text-[13px] sm:text-[14px] font-normal text-[#64748B] leading-relaxed">
+      <p className="text-[12px] sm:text-[13px] font-normal text-[#64748B] leading-relaxed">
         {description}
       </p>
     </div>

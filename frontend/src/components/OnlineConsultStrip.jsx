@@ -5,7 +5,7 @@ import HealthConcernCard from './telemedicine/HealthConcernCard';
 
 export default function OnlineConsultStrip({ onOpenVideoConsult }) {
   return (
-    <section className="bg-gradient-to-b from-[#EDF5FE] via-[#F2F8FF] to-[#F7FBFF] py-10 sm:py-14 font-inter relative z-10">
+    <section className="bg-gradient-to-b from-[#EDF5FE] via-[#F2F8FF] to-[#F7FBFF] pt-5 pb-8 sm:pt-6 sm:pb-10 font-inter relative z-10">
       <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Top Header Row */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7 sm:mb-9">

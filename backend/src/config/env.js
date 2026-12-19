@@ -9,10 +9,9 @@ const env = {
   jwtSecret: process.env.JWT_SECRET || 'sabkadoctor_dev_secret_key',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   clientUrl: process.env.CLIENT_URL || 'http://localhost:3000',
-  resendApiKey: process.env.RESEND_API_KEY || '',
-  feedbackToEmail: process.env.FEEDBACK_TO_EMAIL || '',
-  resendFromEmail: process.env.RESEND_FROM_EMAIL || 'Sabka Doctor <onboarding@resend.dev>',
-  otpExpiryMinutes: Number(process.env.OTP_EXPIRY_MINUTES) || 10,
+  brevoApiKey: process.env.BREVO_API_KEY || '',
+  brevoFromEmail: process.env.BREVO_FROM_EMAIL || '',
+  otpExpiryMinutes: Number(process.env.OTP_EXPIRY_MINUTES) || 5,
 };
 
 export default env;

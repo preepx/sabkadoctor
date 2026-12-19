@@ -39,7 +39,7 @@ export default function TeamSection({ onSelectDoctor, onViewAllDoctors }) {
   const doctors = doctorsList.slice(0, 3);
 
   return (
-    <section id="team" className="py-14 sm:py-16 lg:py-20 bg-[#EAF3FC] font-inter relative overflow-hidden">
+    <section id="team" className="py-9 sm:py-11 lg:py-12 bg-gradient-to-b from-[#D7EBFC] via-[#E4F0FC] to-[#EAF3FC] font-inter relative overflow-hidden">
       <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Left-Aligned Section Header */}
         <div className="mb-8 sm:mb-10">

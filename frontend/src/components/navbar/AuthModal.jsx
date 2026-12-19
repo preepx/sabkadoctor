@@ -3,6 +3,7 @@ import { ShieldCheck, CheckCircle2, KeyRound } from 'lucide-react';
 import PhoneInput, { isValidPhoneNumber } from 'react-phone-number-input';
 import 'react-phone-number-input/style.css';
 import OtpInputBoxes from './OtpInputBoxes';
+import CaptchaBox from './CaptchaBox';
 
 const API_BASE = import.meta.env.VITE_API_URL || '';
 
@@ -62,6 +63,9 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
   const [errorMsg, setErrorMsg] = useState('');
   const [devOtpHint, setDevOtpHint] = useState('');
   const [resendTimer, setResendTimer] = useState(0);
+  const [captchaToken, setCaptchaToken] = useState('');
+  const [captchaChecked, setCaptchaChecked] = useState(false);
+  const [captchaRefresh, setCaptchaRefresh] = useState(0);
 
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
@@ -175,6 +179,9 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
     setShowPassword(false);
     setErrorMsg('');
     setDevOtpHint('');
+    setCaptchaChecked(false);
+    setCaptchaToken('');
+    setCaptchaRefresh((prev) => prev + 1);
   };
 
   const completeAuth = ({ token, user }) => {
@@ -201,6 +208,9 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
     setShowPassword(false);
     setErrorMsg('');
     setDevOtpHint('');
+    setCaptchaChecked(false);
+    setCaptchaToken('');
+    setCaptchaRefresh((prev) => prev + 1);
   };
 
   const handleSubmit = async (e) => {
@@ -229,6 +239,10 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
       }
       if (password.length < 6) {
         setErrorMsg('Password must be at least 6 characters.');
+        return;
+      }
+      if (!otpStep && (!captchaChecked || !captchaToken)) {
+        setErrorMsg('Please check "I\'m not a robot" to continue.');
         return;
       }
     }
@@ -293,6 +307,8 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
           email: cleanEmail,
           mobileNumber,
           password,
+          captchaToken,
+          captchaChecked,
         });
         setOtpValue('');
         setDevOtpHint(data.devOtp || '');
@@ -316,6 +332,9 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
       completeAuth(data);
     } catch (err) {
       setErrorMsg(err.message || 'Something went wrong. Please try again.');
+      if (!otpStep && !forgotMode) {
+        setCaptchaRefresh((prev) => prev + 1);
+      }
     } finally {
       setSubmitting(false);
     }
@@ -1105,10 +1124,17 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
                   </div>
                 )}
 
+                <CaptchaBox
+                  checked={captchaChecked}
+                  onCheckedChange={setCaptchaChecked}
+                  onTokenChange={setCaptchaToken}
+                  refreshSignal={captchaRefresh}
+                />
+
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full py-2.5 px-5 mt-4 rounded-full text-white font-bold text-[14px] flex items-center justify-center gap-2 transition-all active:scale-[0.99] shadow-[0_8px_20px_-4px_rgba(0,114,235,0.5)] hover:brightness-105 disabled:opacity-60"
+                  className="w-full py-2.5 px-5 mt-3 rounded-full text-white font-bold text-[14px] flex items-center justify-center gap-2 transition-all active:scale-[0.99] shadow-[0_8px_20px_-4px_rgba(0,114,235,0.5)] hover:brightness-105 disabled:opacity-60"
                   style={{
                     background:
                       'linear-gradient(90deg, #0059D6 0%, #107CEB 52%, #2CB7FA 100%)',

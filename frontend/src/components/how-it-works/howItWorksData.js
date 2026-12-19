@@ -2,29 +2,30 @@ export const HOW_IT_WORKS_TRACKS = [
   {
     id: 'video-consult',
     label: 'VIDEO CONSULT',
-    theme: 'blue',
     steps: [
       {
         number: '01',
-        title: 'Choose your concern',
-        description: 'Pick a specialty or describe your problem.',
+        title: 'Pick a Medical Specialty',
+        description:
+          'Select your health symptom or choose from 16+ medical departments to get matched with the right doctor.',
       },
       {
         number: '02',
-        title: 'Pick a video slot',
-        description: 'Available now, or choose a time today.',
+        title: 'Live Video Call in 60s',
+        description:
+          'Connect face-to-face with a senior doctor on high-definition encrypted video without downloading any extra app.',
       },
       {
         number: '03',
-        title: 'Consult and get prescription',
-        description: 'Digital prescription sent to your phone.',
+        title: 'Digital Prescription & Follow-up',
+        description:
+          'Receive doctor-signed digital prescription instantly and get 7 days of free chat follow-up.',
       },
     ],
   },
   {
     id: 'clinic-visit',
     label: 'CLINIC VISIT',
-    theme: 'green',
     steps: [
       {
         number: '01',
@@ -33,7 +34,7 @@ export const HOW_IT_WORKS_TRACKS = [
       },
       {
         number: '02',
-        title: 'Pick a live slot',
+        title: 'Pick a open slot',
         description: 'See only open times at your chosen branch.',
       },
       {

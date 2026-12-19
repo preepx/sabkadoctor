@@ -30,18 +30,11 @@ const QUICK_LINKS = [
   },
 ];
 
-const TOP_SOCIALS = [
+const SOCIAL_ICONS = [
   { name: 'LinkedIn', href: '#footer', iconSrc: '/footer-assests/devicon_linkedin.svg', sizeClass: 'w-5 h-5' },
   { name: 'Facebook', href: '#footer', iconSrc: '/footer-assests/Facebook logo.svg', sizeClass: 'w-5 h-5' },
   { name: 'X', href: '#footer', iconSrc: '/footer-assests/PayPal.svg', sizeClass: 'w-6 h-6' },
   { name: 'YouTube', href: '#footer', iconSrc: '/footer-assests/PayPal (1).svg', sizeClass: 'w-6 h-6' },
-];
-
-const BOTTOM_SOCIALS = [
-  { name: 'Facebook', href: '#footer', iconSrc: '/footer-assests/Facebook logo.svg' },
-  { name: 'X', href: '#footer', iconSrc: '/footer-assests/X (Twitter) logo.svg' },
-  { name: 'YouTube', href: '#footer', iconSrc: '/footer-assests/YouTube logo.svg' },
-  { name: 'LinkedIn', href: '#footer', iconSrc: '/footer-assests/LinkedIn logo.svg' },
 ];
 
 export default function Footer() {
@@ -66,28 +59,6 @@ export default function Footer() {
                 online video consultations with verified doctors in 60 seconds and seamless
                 in-clinic appointment booking.
               </p>
-
-              <div className="mt-6">
-                <span className="block text-[11px] font-bold uppercase tracking-[0.06em] text-[#475569] mb-3">
-                  OUR SOCIALS:
-                </span>
-                <div className="flex items-center gap-4">
-                  {TOP_SOCIALS.map((social) => (
-                    <a
-                      key={social.name}
-                      href={social.href}
-                      aria-label={social.name}
-                      className="inline-flex items-center justify-center hover:scale-110 transition-transform"
-                    >
-                      <img
-                        src={social.iconSrc}
-                        alt={social.name}
-                        className={`${social.sizeClass} object-contain`}
-                      />
-                    </a>
-                  ))}
-                </div>
-              </div>
             </div>
 
             {/* Column 2: Quick Links */}
@@ -122,19 +93,19 @@ export default function Footer() {
             &copy; 2026 <span className="font-bold text-[#0A1D37]">Sabka Doctor.</span> All Rights Reserved.
           </p>
 
-          {/* Center Blue-Tinted Social Circles */}
-          <div className="flex items-center gap-3">
-            {BOTTOM_SOCIALS.map((social) => (
+          {/* Center Colored Social Icons */}
+          <div className="flex items-center gap-4">
+            {SOCIAL_ICONS.map((social) => (
               <a
                 key={social.name}
                 href={social.href}
                 aria-label={social.name}
-                className="w-9 h-9 rounded-full bg-[#EDF3FD] hover:bg-[#DCE9FC] flex items-center justify-center transition-colors"
+                className="inline-flex items-center justify-center hover:scale-110 transition-transform"
               >
                 <img
                   src={social.iconSrc}
                   alt={social.name}
-                  className="w-4 h-4 object-contain"
+                  className={`${social.sizeClass} object-contain`}
                 />
               </a>
             ))}

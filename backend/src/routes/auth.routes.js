@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import {
+  getCaptcha,
   signupSendOtp,
   signupVerifyOtp,
   login,
@@ -9,15 +10,22 @@ import {
   getMe,
 } from '../controllers/auth.controller.js';
 import { protect } from '../middlewares/auth.middleware.js';
+import {
+  loginLimiter,
+  otpSendLimiter,
+  otpVerifyLimiter,
+  captchaLimiter,
+} from '../middlewares/rateLimit.middleware.js';
 
 const router = Router();
 
-router.post('/signup/send-otp', signupSendOtp);
-router.post('/signup/verify-otp', signupVerifyOtp);
-router.post('/login', login);
-router.post('/forgot-password/send-otp', forgotPasswordSendOtp);
-router.post('/forgot-password/verify-otp', forgotPasswordVerifyOtp);
-router.post('/forgot-password/reset', forgotPasswordReset);
+router.get('/captcha', captchaLimiter, getCaptcha);
+router.post('/signup/send-otp', otpSendLimiter, signupSendOtp);
+router.post('/signup/verify-otp', otpVerifyLimiter, signupVerifyOtp);
+router.post('/login', loginLimiter, login);
+router.post('/forgot-password/send-otp', otpSendLimiter, forgotPasswordSendOtp);
+router.post('/forgot-password/verify-otp', otpVerifyLimiter, forgotPasswordVerifyOtp);
+router.post('/forgot-password/reset', otpVerifyLimiter, forgotPasswordReset);
 router.get('/me', protect, getMe);
 
 export default router;

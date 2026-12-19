@@ -7,7 +7,7 @@ import ClinicHoursCard from './ClinicHoursCard';
  */
 export default function EmergencyCareSection({ onBookClinicVisit }) {
   return (
-    <section className="bg-[#D5E9FA] py-14 sm:py-16 lg:py-20 font-inter">
+    <section className="bg-[#D5E9FA] py-9 sm:py-11 lg:py-12 font-inter">
       <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Left-Aligned Header */}
         <div className="mb-8 sm:mb-10">

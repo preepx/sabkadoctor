@@ -1,11 +1,12 @@
-import { Resend } from 'resend';
 import env from '../config/env.js';
 
-const resendClient = env.resendApiKey ? new Resend(env.resendApiKey) : null;
+const BREVO_API_URL = 'https://api.brevo.com/v3/smtp/email';
 
 function buildOtpHtml({ otp, purpose, recipientName }) {
   const isSignup = purpose === 'signup';
-  const heading = isSignup ? 'Verify your Sabka Doctor account' : 'Reset your Sabka Doctor password';
+  const heading = isSignup
+    ? 'Verify your Sabka Doctor account'
+    : 'Reset your Sabka Doctor password';
   const subtitle = isSignup
     ? 'Use the one-time verification code below to complete your registration.'
     : 'Use the one-time verification code below to reset your password.';
@@ -29,8 +30,8 @@ function buildOtpHtml({ otp, purpose, recipientName }) {
 }
 
 /**
- * Sends a 6-digit OTP email using the Resend API.
- * Falls back to console logging in development if RESEND_API_KEY is not configured yet.
+ * Sends a 6-digit OTP email using the Brevo HTTP API.
+ * Falls back to console logging if BREVO_API_KEY is not configured.
  */
 export async function sendOtpEmail({ to, otp, purpose, recipientName }) {
   const subject =
@@ -38,21 +39,38 @@ export async function sendOtpEmail({ to, otp, purpose, recipientName }) {
       ? `${otp} is your Sabka Doctor verification code`
       : `${otp} is your Sabka Doctor password reset code`;
 
-  if (!resendClient) {
+  if (!env.brevoApiKey || !env.brevoFromEmail) {
     console.log(`[EmailService:DevFallback] OTP for ${to} (${purpose}): ${otp}`);
     return { sentVia: 'dev-fallback', devOtp: otp };
   }
 
-  const { data, error } = await resendClient.emails.send({
-    from: env.resendFromEmail,
-    to: [to],
-    subject,
-    html: buildOtpHtml({ otp, purpose, recipientName }),
+  const response = await fetch(BREVO_API_URL, {
+    method: 'POST',
+    headers: {
+      accept: 'application/json',
+      'content-type': 'application/json',
+      'api-key': env.brevoApiKey,
+    },
+    body: JSON.stringify({
+      sender: {
+        name: 'Sabka Doctor',
+        email: env.brevoFromEmail,
+      },
+      to: [
+        {
+          email: to,
+          name: recipientName || to,
+        },
+      ],
+      subject,
+      htmlContent: buildOtpHtml({ otp, purpose, recipientName }),
+    }),
   });
 
-  if (error) {
-    throw new Error(error.message || 'Failed to send OTP email via Resend');
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.message || 'Failed to send OTP email via Brevo.');
   }
 
-  return { sentVia: 'resend', messageId: data?.id };
+  return { sentVia: 'brevo', messageId: data.messageId };
 }

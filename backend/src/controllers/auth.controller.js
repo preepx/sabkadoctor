@@ -5,6 +5,7 @@ import User from '../models/User.model.js';
 import Otp from '../models/Otp.model.js';
 import { sendOtpEmail } from '../services/email.service.js';
 import { generateAuthToken } from '../services/token.service.js';
+import { createCaptchaChallenge, verifyCaptcha } from '../services/captcha.service.js';
 import {
   normalizeAndValidateIndianMobile,
   validateEmail,
@@ -40,8 +41,13 @@ async function verifyStoredOtp({ email, purpose, otp, deleteOnSuccess = true }) 
   }
 
   const record = await Otp.findOne({ email, purpose }).sort({ createdAt: -1 });
-  if (!record || record.expiresAt < new Date()) {
+  if (!record) {
     throw new ApiError(400, 'OTP has expired or is invalid. Please request a new one.');
+  }
+
+  if (record.expiresAt < new Date()) {
+    await Otp.deleteMany({ email, purpose });
+    throw new ApiError(400, 'OTP has expired (5 minutes limit). Please request a new one.');
   }
 
   const isMatch = await bcrypt.compare(String(otp).trim(), record.otpHash);
@@ -55,10 +61,21 @@ async function verifyStoredOtp({ email, purpose, otp, deleteOnSuccess = true }) 
 }
 
 /**
+ * GET /api/auth/captcha
+ * Generates an SVG CAPTCHA challenge and signed token.
+ */
+export const getCaptcha = asyncHandler(async (_req, res) => {
+  const challenge = createCaptchaChallenge();
+  res.status(200).json(new ApiResponse(200, challenge, 'CAPTCHA generated.'));
+});
+
+/**
  * POST /api/auth/signup/send-otp
  * Validates signup details, checks email uniqueness, and sends OTP via Resend.
  */
 export const signupSendOtp = asyncHandler(async (req, res) => {
+  verifyCaptcha(req.body.captchaToken, req.body.captchaChecked);
+
   const fullName = String(req.body.fullName || '').trim();
   if (fullName.length < 2) {
     throw new ApiError(400, 'Please enter your full name.');

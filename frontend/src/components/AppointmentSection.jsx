@@ -11,7 +11,7 @@ export default function AppointmentSection({ onBookAppointment }) {
   };
 
   return (
-    <section id="appointment" className="py-14 sm:py-16 lg:py-20 bg-[#FAFBFD] font-inter relative overflow-hidden">
+    <section id="appointment" className="py-9 sm:py-11 lg:py-12 bg-[#FAFBFD] font-inter relative overflow-hidden">
       {/* Soft decorative ambient circles matching Figma */}
       <div className="hidden lg:block absolute -top-12 -right-12 w-56 h-56 rounded-full bg-[#EAF3FC] opacity-70 pointer-events-none" />
       <div className="hidden lg:block absolute -bottom-16 -left-16 w-64 h-64 rounded-full bg-[#EAF3FC] opacity-60 pointer-events-none" />

@@ -41,7 +41,7 @@ export default function AboutSection({ onOpenVideoConsult, onBookAppointment }) 
   ];
 
   return (
-    <section id="about" className="pt-14 pb-10 lg:pt-20 lg:pb-12 bg-white relative overflow-hidden font-sans">
+    <section id="about" className="pt-12 pb-6 lg:pt-14 lg:pb-8 bg-white relative overflow-hidden font-sans">
       {/* Background Decorative Vector */}
       <img
         src="/assets/img/about-2-vector.svg"

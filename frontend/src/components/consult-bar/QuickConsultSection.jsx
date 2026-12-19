@@ -61,7 +61,7 @@ export default function QuickConsultSection({ onStartVideoConsult, onFindClinicD
   };
 
   return (
-    <section className="relative bg-gradient-to-b from-[#EAF4FD] to-[#EDF5FE] pt-10 sm:pt-12 lg:pt-14 pb-4 sm:pb-6 font-inter">
+    <section className="relative bg-gradient-to-b from-[#EAF4FD] to-[#EDF5FE] pt-5 sm:pt-6 lg:pt-7 pb-3 sm:pb-4 font-inter">
       <div className="max-w-[1140px] mx-auto px-4 sm:px-6">
         <form
           onSubmit={handleSubmit}
