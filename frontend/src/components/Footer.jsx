@@ -37,7 +37,7 @@ const SOCIAL_ICONS = [
   { name: 'YouTube', href: '#footer', iconSrc: '/footer-assests/PayPal (1).svg', sizeClass: 'w-6 h-6' },
 ];
 
-export default function Footer() {
+export default function Footer({ onTermsClick, onPrivacyClick }) {
   return (
     <footer id="footer" className="font-inter">
       {/* Top Footer Area */}
@@ -112,10 +112,28 @@ export default function Footer() {
           </div>
 
           <div className="flex items-center gap-5 text-[12px] sm:text-[13px] text-[#64748B]">
-            <a href="#footer" className="hover:text-[#0A1D37] transition-colors">
+            <a
+              href="#terms"
+              onClick={(e) => {
+                if (onTermsClick) {
+                  e.preventDefault();
+                  onTermsClick();
+                }
+              }}
+              className="hover:text-[#0A1D37] transition-colors"
+            >
               Terms of use
             </a>
-            <a href="#footer" className="hover:text-[#0A1D37] transition-colors">
+            <a
+              href="#privacy"
+              onClick={(e) => {
+                if (onPrivacyClick) {
+                  e.preventDefault();
+                  onPrivacyClick();
+                }
+              }}
+              className="hover:text-[#0A1D37] transition-colors"
+            >
               Privacy Environmental Policy
             </a>
           </div>

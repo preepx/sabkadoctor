@@ -19,13 +19,62 @@ function generateSixDigitOtp() {
   return String(crypto.randomInt(100000, 1000000));
 }
 
+const OTP_COOLDOWN_MS = 60 * 1000;
+const MAX_OTP_RESENDS = 3;
+
 async function createAndSendOtp({ email, purpose, recipientName }) {
+  const existingOtp = await Otp.findOne({ email, purpose }).sort({ createdAt: -1 });
+  if (existingOtp) {
+    const elapsedMs = Date.now() - existingOtp.createdAt.getTime();
+    if (elapsedMs < OTP_COOLDOWN_MS) {
+      const waitSeconds = Math.ceil((OTP_COOLDOWN_MS - elapsedMs) / 1000);
+      throw new ApiError(429, `Please wait ${waitSeconds} seconds before requesting another OTP.`);
+    }
+  }
+
   const otp = generateSixDigitOtp();
   const otpHash = await bcrypt.hash(otp, 10);
   const expiresAt = new Date(Date.now() + env.otpExpiryMinutes * 60 * 1000);
 
   await Otp.deleteMany({ email, purpose });
-  await Otp.create({ email, otpHash, purpose, expiresAt });
+  await Otp.create({ email, otpHash, purpose, expiresAt, resendCount: 0 });
+
+  return sendOtpEmail({
+    to: email,
+    otp,
+    purpose,
+    recipientName,
+  });
+}
+
+async function resendOtpForPurpose({ email, purpose, recipientName }) {
+  const existingOtp = await Otp.findOne({ email, purpose }).sort({ createdAt: -1 });
+  if (!existingOtp || existingOtp.expiresAt <= new Date()) {
+    throw new ApiError(400, 'OTP session expired or not found. Please start again.');
+  }
+
+  const elapsedMs = Date.now() - existingOtp.createdAt.getTime();
+  if (elapsedMs < OTP_COOLDOWN_MS) {
+    const waitSeconds = Math.ceil((OTP_COOLDOWN_MS - elapsedMs) / 1000);
+    throw new ApiError(429, `Please wait ${waitSeconds} seconds before resending OTP.`);
+  }
+
+  if ((existingOtp.resendCount || 0) >= MAX_OTP_RESENDS) {
+    throw new ApiError(429, 'Maximum OTP resend limit reached. Please start again.');
+  }
+
+  const otp = generateSixDigitOtp();
+  const otpHash = await bcrypt.hash(otp, 10);
+  const expiresAt = new Date(Date.now() + env.otpExpiryMinutes * 60 * 1000);
+
+  await Otp.deleteMany({ email, purpose });
+  await Otp.create({
+    email,
+    otpHash,
+    purpose,
+    expiresAt,
+    resendCount: (existingOtp.resendCount || 0) + 1,
+  });
 
   return sendOtpEmail({
     to: email,
@@ -65,16 +114,16 @@ async function verifyStoredOtp({ email, purpose, otp, deleteOnSuccess = true }) 
  * Generates an SVG CAPTCHA challenge and signed token.
  */
 export const getCaptcha = asyncHandler(async (_req, res) => {
-  const challenge = createCaptchaChallenge();
+  const challenge = await createCaptchaChallenge();
   res.status(200).json(new ApiResponse(200, challenge, 'CAPTCHA generated.'));
 });
 
 /**
  * POST /api/auth/signup/send-otp
- * Validates signup details, checks email uniqueness, and sends OTP via Resend.
+ * Validates signup details, checks email uniqueness, and sends OTP.
  */
 export const signupSendOtp = asyncHandler(async (req, res) => {
-  verifyCaptcha(req.body.captchaToken, req.body.captchaChecked);
+  await verifyCaptcha(req.body.captchaToken, req.body.captchaChecked);
 
   const fullName = String(req.body.fullName || '').trim();
   if (fullName.length < 2) {
@@ -192,7 +241,41 @@ export const login = asyncHandler(async (req, res) => {
  * POST /api/auth/forgot-password/send-otp
  * Verifies the email exists and sends a password-reset OTP via Resend.
  */
+/**
+ * POST /api/auth/signup/resend-otp
+ * Resends signup OTP for an active OTP session with cooldown and resend cap.
+ */
+export const signupResendOtp = asyncHandler(async (req, res) => {
+  const email = validateEmail(req.body.email);
+  const fullName = String(req.body.fullName || '').trim() || 'User';
+
+  const existingUser = await User.findOne({ email });
+  if (existingUser) {
+    throw new ApiError(409, 'An account with this email already exists. Please log in.');
+  }
+
+  const emailResult = await resendOtpForPurpose({
+    email,
+    purpose: 'signup',
+    recipientName: fullName,
+  });
+
+  res.status(200).json(
+    new ApiResponse(
+      200,
+      {
+        email,
+        expiresInMinutes: env.otpExpiryMinutes,
+        ...(emailResult.devOtp ? { devOtp: emailResult.devOtp } : {}),
+      },
+      'OTP resent successfully to your email.'
+    )
+  );
+});
+
 export const forgotPasswordSendOtp = asyncHandler(async (req, res) => {
+  await verifyCaptcha(req.body.captchaToken, req.body.captchaChecked);
+
   const email = validateEmail(req.body.email);
 
   const user = await User.findOne({ email });
@@ -214,6 +297,37 @@ export const forgotPasswordSendOtp = asyncHandler(async (req, res) => {
         ...(emailResult.devOtp ? { devOtp: emailResult.devOtp } : {}),
       },
       'Password reset OTP sent to your email.'
+    )
+  );
+});
+
+/**
+ * POST /api/auth/forgot-password/resend-otp
+ * Resends password-reset OTP for an active OTP session with cooldown and resend cap.
+ */
+export const forgotPasswordResendOtp = asyncHandler(async (req, res) => {
+  const email = validateEmail(req.body.email);
+
+  const user = await User.findOne({ email });
+  if (!user) {
+    throw new ApiError(404, 'No account found with this email address.');
+  }
+
+  const emailResult = await resendOtpForPurpose({
+    email,
+    purpose: 'forgot-password',
+    recipientName: user.fullName,
+  });
+
+  res.status(200).json(
+    new ApiResponse(
+      200,
+      {
+        email,
+        expiresInMinutes: env.otpExpiryMinutes,
+        ...(emailResult.devOtp ? { devOtp: emailResult.devOtp } : {}),
+      },
+      'Password reset OTP resent to your email.'
     )
   );
 });

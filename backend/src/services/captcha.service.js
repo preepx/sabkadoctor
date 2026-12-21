@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import env from '../config/env.js';
+import CaptchaChallenge from '../models/CaptchaChallenge.model.js';
 import { ApiError } from '../utils/ApiError.js';
 
 const CAPTCHA_EXPIRY_MS = 5 * 60 * 1000;
@@ -12,15 +13,19 @@ function signPayload(payloadB64) {
 }
 
 /**
- * Generates a stateless HMAC-signed checkbox CAPTCHA token valid for 5 minutes.
+ * Generates a single-use HMAC-signed checkbox CAPTCHA token stored in MongoDB (5 min TTL).
  */
-export function createCaptchaChallenge() {
-  const payload = {
-    nonce: crypto.randomBytes(12).toString('hex'),
-    exp: Date.now() + CAPTCHA_EXPIRY_MS,
-  };
+export async function createCaptchaChallenge() {
+  const nonce = crypto.randomBytes(16).toString('hex');
+  const exp = Date.now() + CAPTCHA_EXPIRY_MS;
 
-  const payloadB64 = Buffer.from(JSON.stringify(payload)).toString('base64url');
+  await CaptchaChallenge.create({
+    nonce,
+    used: false,
+    expiresAt: new Date(exp),
+  });
+
+  const payloadB64 = Buffer.from(JSON.stringify({ nonce, exp })).toString('base64url');
   const sig = signPayload(payloadB64);
 
   return {
@@ -29,9 +34,9 @@ export function createCaptchaChallenge() {
 }
 
 /**
- * Validates the checkbox CAPTCHA state and signed token.
+ * Atomically verifies and consumes a single-use CAPTCHA token so it cannot be replayed.
  */
-export function verifyCaptcha(captchaToken = '', captchaChecked = false) {
+export async function verifyCaptcha(captchaToken = '', captchaChecked = false) {
   if (!captchaChecked || !captchaToken) {
     throw new ApiError(400, 'Please verify that you are not a robot.');
   }
@@ -57,7 +62,22 @@ export function verifyCaptcha(captchaToken = '', captchaChecked = false) {
     throw new ApiError(400, 'Invalid verification token. Please check the box again.');
   }
 
-  if (!payload.exp || Date.now() > payload.exp) {
+  if (!payload.nonce || !payload.exp || Date.now() > payload.exp) {
     throw new ApiError(400, 'Verification expired. Please check the box again.');
+  }
+
+  // Atomic single-use consumption prevents Postman / script replay attacks
+  const consumed = await CaptchaChallenge.findOneAndUpdate(
+    {
+      nonce: payload.nonce,
+      used: false,
+      expiresAt: { $gt: new Date() },
+    },
+    { $set: { used: true } },
+    { new: true }
+  );
+
+  if (!consumed) {
+    throw new ApiError(400, 'Verification already used or expired. Please check the box again.');
   }
 }

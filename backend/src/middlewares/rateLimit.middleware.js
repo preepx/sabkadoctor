@@ -37,9 +37,9 @@ export const otpVerifyLimiter = createLimiter({
   message: 'Too many verification attempts. Please try again after 15 minutes.',
 });
 
-// Limit CAPTCHA generation requests (30 requests / 5 min)
+// Limit CAPTCHA generation requests (15 requests / 10 min per IP)
 export const captchaLimiter = createLimiter({
-  windowMs: 5 * 60 * 1000,
-  max: 30,
-  message: 'Too many CAPTCHA requests. Please wait a moment and try again.',
+  windowMs: 10 * 60 * 1000,
+  max: 15,
+  message: 'Too many verification requests. Please wait 10 minutes and try again.',
 });

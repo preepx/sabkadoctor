@@ -15,6 +15,8 @@ import Footer from './components/Footer';
 import DoctorBookingPage from './pages/DoctorBookingPage';
 import MyBookingsPage from './pages/MyBookingsPage';
 import VideoConsultPage from './pages/VideoConsultPage';
+import TermsOfServicePage from './pages/TermsOfServicePage';
+import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
 import {
   ArrowUp,
   Home,
@@ -44,11 +46,16 @@ export default function App() {
         setCurrentPage('my-bookings');
       } else if (hash.startsWith('#video-consult') || hash.startsWith('#consult')) {
         setCurrentPage('video-consult');
+      } else if (hash.startsWith('#terms')) {
+        setCurrentPage('terms');
+      } else if (hash.startsWith('#privacy')) {
+        setCurrentPage('privacy');
       } else {
         setCurrentPage('home');
       }
     };
 
+    handleHashChange();
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
@@ -111,6 +118,18 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleOpenTerms = () => {
+    setCurrentPage('terms');
+    window.location.hash = 'terms';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenPrivacy = () => {
+    setCurrentPage('privacy');
+    window.location.hash = 'privacy';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-white text-slate-700 selection:bg-[#0D6DFD] selection:text-white relative">
       {/* Header & Navigation */}
@@ -153,6 +172,12 @@ export default function App() {
             onViewMyBookings={handleOpenMyBookings}
           />
         )}
+
+        {/* ==================== PAGE 4: TERMS OF SERVICE ==================== */}
+        {currentPage === 'terms' && <TermsOfServicePage />}
+
+        {/* ==================== PAGE 5: PRIVACY POLICY ==================== */}
+        {currentPage === 'privacy' && <PrivacyPolicyPage />}
 
         {/* ==================== PAGE 4: MAIN HOMEPAGE ==================== */}
         {currentPage === 'home' && (
@@ -211,7 +236,7 @@ export default function App() {
       </main>
 
       {/* Footer Section */}
-      <Footer />
+      <Footer onTermsClick={handleOpenTerms} onPrivacyClick={handleOpenPrivacy} />
 
       {/* ================= PRACTO-STYLE MOBILE BOTTOM NAVIGATION BAR ================= */}
       <nav

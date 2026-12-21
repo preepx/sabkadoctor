@@ -18,6 +18,10 @@ const otpSchema = new mongoose.Schema(
       enum: ['signup', 'forgot-password'],
       required: true,
     },
+    resendCount: {
+      type: Number,
+      default: 0,
+    },
     expiresAt: {
       type: Date,
       required: true,

@@ -112,11 +112,9 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
     setErrorMsg('');
     setSubmitting(true);
     try {
-      const data = await authRequest('/signup/send-otp', {
+      const data = await authRequest('/signup/resend-otp', {
         fullName: fullName.trim(),
         email: email.trim(),
-        mobileNumber,
-        password,
       });
       setOtpValue('');
       setDevOtpHint(data.devOtp || '');
@@ -133,7 +131,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
     setErrorMsg('');
     setSubmitting(true);
     try {
-      const data = await authRequest('/forgot-password/send-otp', {
+      const data = await authRequest('/forgot-password/resend-otp', {
         email: email.trim(),
       });
       setOtpValue('');
@@ -221,6 +219,13 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
     setErrorMsg('');
 
     // Client-side validations before hitting server
+    if (forgotMode && forgotStep === 'email') {
+      if (!captchaChecked || !captchaToken) {
+        setErrorMsg('Please check "I\'m not a robot" to continue.');
+        return;
+      }
+    }
+
     if (forgotMode && forgotStep === 'password') {
       if (newPassword.length < 6) {
         setErrorMsg('New password must be at least 6 characters.');
@@ -254,6 +259,8 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
         if (forgotStep === 'email') {
           const data = await authRequest('/forgot-password/send-otp', {
             email: cleanEmail,
+            captchaToken,
+            captchaChecked,
           });
           setOtpValue('');
           setDevOtpHint(data.devOtp || '');
@@ -345,11 +352,9 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
     setErrorMsg('');
     setSubmitting(true);
     try {
-      const data = await authRequest('/signup/send-otp', {
+      const data = await authRequest('/signup/resend-otp', {
         fullName: fullName.trim(),
         email: email.trim(),
-        mobileNumber,
-        password,
       });
       setOtpValue('');
       setDevOtpHint(data.devOtp || '');
@@ -366,7 +371,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
     setErrorMsg('');
     setSubmitting(true);
     try {
-      const data = await authRequest('/forgot-password/send-otp', {
+      const data = await authRequest('/forgot-password/resend-otp', {
         email: email.trim(),
       });
       setOtpValue('');
@@ -577,25 +582,34 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
               <div>
                 <form onSubmit={handleSubmit} className="space-y-3">
                   {forgotStep === 'email' && (
-                    <div>
-                      <label className="block text-[12px] font-bold text-[#1E293B] mb-1">
-                        Email ID
-                      </label>
-                      <div className="relative">
-                        <img
-                          src="/icons/Email Icon.svg"
-                          alt=""
-                          className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
-                        />
-                        <input
-                          type="email"
-                          required
-                          value={email}
-                          onChange={(e) => setEmail(e.target.value)}
-                          placeholder="Enter your registered email"
-                          className="w-full pl-11 pr-4 py-2.5 text-[13px] text-slate-800 placeholder:text-slate-400 border border-slate-200 rounded-full focus:outline-none focus:ring-2 focus:ring-[#0066E6]/20 focus:border-[#0066E6]"
-                        />
+                    <div className="space-y-3">
+                      <div>
+                        <label className="block text-[12px] font-bold text-[#1E293B] mb-1">
+                          Email ID
+                        </label>
+                        <div className="relative">
+                          <img
+                            src="/icons/Email Icon.svg"
+                            alt=""
+                            className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
+                          />
+                          <input
+                            type="email"
+                            required
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            placeholder="Enter your registered email"
+                            className="w-full pl-11 pr-4 py-2.5 text-[13px] text-slate-800 placeholder:text-slate-400 border border-slate-200 rounded-full focus:outline-none focus:ring-2 focus:ring-[#0066E6]/20 focus:border-[#0066E6]"
+                          />
+                        </div>
                       </div>
+
+                      <CaptchaBox
+                        checked={captchaChecked}
+                        onCheckedChange={setCaptchaChecked}
+                        onTokenChange={setCaptchaToken}
+                        refreshSignal={captchaRefresh}
+                      />
                     </div>
                   )}
 
@@ -991,11 +1005,9 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
     setErrorMsg('');
     setSubmitting(true);
     try {
-      const data = await authRequest('/signup/send-otp', {
+      const data = await authRequest('/signup/resend-otp', {
         fullName: fullName.trim(),
         email: email.trim(),
-        mobileNumber,
-        password,
       });
       setOtpValue('');
       setDevOtpHint(data.devOtp || '');
@@ -1012,7 +1024,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
     setErrorMsg('');
     setSubmitting(true);
     try {
-      const data = await authRequest('/forgot-password/send-otp', {
+      const data = await authRequest('/forgot-password/resend-otp', {
         email: email.trim(),
       });
       setOtpValue('');
