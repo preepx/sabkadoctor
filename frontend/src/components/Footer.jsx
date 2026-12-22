@@ -113,7 +113,7 @@ export default function Footer({ onTermsClick, onPrivacyClick }) {
 
           <div className="flex items-center gap-5 text-[12px] sm:text-[13px] text-[#64748B]">
             <a
-              href="#terms"
+              href="/terms"
               onClick={(e) => {
                 if (onTermsClick) {
                   e.preventDefault();
@@ -125,7 +125,7 @@ export default function Footer({ onTermsClick, onPrivacyClick }) {
               Terms of use
             </a>
             <a
-              href="#privacy"
+              href="/privacy"
               onClick={(e) => {
                 if (onPrivacyClick) {
                   e.preventDefault();

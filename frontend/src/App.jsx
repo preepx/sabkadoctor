@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import Header from './components/Header';
 import HeroBanner from './components/HeroBanner';
 import QuickConsultSection from './components/consult-bar/QuickConsultSection';
@@ -17,6 +18,7 @@ import MyBookingsPage from './pages/MyBookingsPage';
 import VideoConsultPage from './pages/VideoConsultPage';
 import TermsOfServicePage from './pages/TermsOfServicePage';
 import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
+import ProfilePage from './pages/ProfilePage';
 import {
   ArrowUp,
   Home,
@@ -27,38 +29,37 @@ import {
 } from 'lucide-react';
 
 export default function App() {
-  // Page routing state: 'home' | 'book-appointment' | 'my-bookings'
-  const [currentPage, setCurrentPage] = useState('home');
+  const location = useLocation();
+  const navigate = useNavigate();
+
   const [activeDoctorId, setActiveDoctorId] = useState(null);
   const [filterSpecialty, setFilterSpecialty] = useState('all');
   const [filterLocation, setFilterLocation] = useState('all');
+  const [consultSpecialty, setConsultSpecialty] = useState('all');
   const [showBackToTop, setShowBackToTop] = useState(false);
+  const [currentUser, setCurrentUser] = useState(() => {
+    try {
+      const saved = localStorage.getItem('meditics_user');
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
 
-  //done
-
-  // Sync with window hash for natural browser navigation
-  useEffect(() => {
-    const handleHashChange = () => {
-      const hash = window.location.hash.toLowerCase();
-      if (hash.startsWith('#book-appointment') || hash.startsWith('#doctors')) {
-        setCurrentPage('book-appointment');
-      } else if (hash.startsWith('#my-bookings')) {
-        setCurrentPage('my-bookings');
-      } else if (hash.startsWith('#video-consult') || hash.startsWith('#consult')) {
-        setCurrentPage('video-consult');
-      } else if (hash.startsWith('#terms')) {
-        setCurrentPage('terms');
-      } else if (hash.startsWith('#privacy')) {
-        setCurrentPage('privacy');
-      } else {
-        setCurrentPage('home');
-      }
-    };
-
-    handleHashChange();
-    window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
-  }, []);
+  const pathname = location.pathname.toLowerCase();
+  const currentPage = pathname.startsWith('/book-appointment') || pathname.startsWith('/doctors')
+    ? 'book-appointment'
+    : pathname.startsWith('/my-bookings')
+      ? 'my-bookings'
+      : pathname.startsWith('/video-consult')
+        ? 'video-consult'
+        : pathname.startsWith('/profile')
+          ? 'profile'
+          : pathname.startsWith('/terms')
+            ? 'terms'
+            : pathname.startsWith('/privacy')
+              ? 'privacy'
+              : 'home';
 
   useEffect(() => {
     const handleScroll = () => {
@@ -75,59 +76,62 @@ export default function App() {
   // Navigate to Dedicated Booking Page for a specific doctor
   const handleSelectDoctor = (doctorId) => {
     setActiveDoctorId(doctorId);
-    setCurrentPage('book-appointment');
-    window.location.hash = 'book-appointment';
+    navigate('/book-appointment');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   // Hero Quick Search triggers the dedicated full page with selected parameters
-  const handleQuickSearch = ({ specialty, location }) => {
+  const handleQuickSearch = ({ specialty, location: loc }) => {
     setFilterSpecialty(specialty);
-    setFilterLocation(location);
+    setFilterLocation(loc);
     setActiveDoctorId(null);
-    setCurrentPage('book-appointment');
-    window.location.hash = 'book-appointment';
+    navigate('/book-appointment');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleOpenBookingPage = () => {
     setActiveDoctorId(null);
-    setCurrentPage('book-appointment');
-    window.location.hash = 'book-appointment';
+    navigate('/book-appointment');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleOpenMyBookings = () => {
-    setCurrentPage('my-bookings');
-    window.location.hash = 'my-bookings';
+    navigate('/my-bookings');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const [consultSpecialty, setConsultSpecialty] = useState('all');
-
   const handleOpenVideoConsult = (specialtyId = 'all') => {
-    setConsultSpecialty(specialtyId || 'all');
-    setCurrentPage('video-consult');
-    window.location.hash = 'video-consult';
+    const nextSpec = specialtyId || 'all';
+    setConsultSpecialty(nextSpec);
+    navigate(nextSpec !== 'all' ? `/video-consult/${nextSpec}` : '/video-consult');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleBackToHome = () => {
-    setCurrentPage('home');
-    window.location.hash = '';
+    navigate('/');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleOpenTerms = () => {
-    setCurrentPage('terms');
-    window.location.hash = 'terms';
+    navigate('/terms');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleOpenPrivacy = () => {
-    setCurrentPage('privacy');
-    window.location.hash = 'privacy';
+    navigate('/privacy');
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenProfile = () => {
+    navigate('/profile');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleProfileLogout = () => {
+    localStorage.removeItem('meditics_user');
+    localStorage.removeItem('meditics_token');
+    setCurrentUser(null);
+    handleBackToHome();
   };
 
   return (
@@ -135,6 +139,9 @@ export default function App() {
       {/* Header & Navigation */}
       <Header
         currentPage={currentPage}
+        user={currentUser}
+        onUserChange={setCurrentUser}
+        onProfileClick={handleOpenProfile}
         onBookClick={handleOpenBookingPage}
         onMyAppointmentsClick={handleOpenMyBookings}
         onHomeClick={handleBackToHome}
@@ -143,100 +150,147 @@ export default function App() {
       />
 
       <main className="flex-grow pb-16 md:pb-0">
-        {/* ==================== PAGE 1: DEDICATED FULL-PAGE DOCTOR BOOKING ==================== */}
-        {currentPage === 'book-appointment' && (
-          <DoctorBookingPage
-            preSelectedDoctorId={activeDoctorId}
-            initialSpecialty={filterSpecialty}
-            initialLocation={filterLocation}
-            onBackToHome={handleBackToHome}
-            onViewMyBookings={handleOpenMyBookings}
-            onVideoConsult={handleOpenVideoConsult}
+        <Routes>
+          <Route
+            path="/book-appointment"
+            element={
+              <DoctorBookingPage
+                preSelectedDoctorId={activeDoctorId}
+                initialSpecialty={filterSpecialty}
+                initialLocation={filterLocation}
+                onBackToHome={handleBackToHome}
+                onViewMyBookings={handleOpenMyBookings}
+                onVideoConsult={handleOpenVideoConsult}
+              />
+            }
           />
-        )}
-
-        {/* ==================== PAGE 2: DEDICATED FULL-PAGE MY BOOKINGS ==================== */}
-        {currentPage === 'my-bookings' && (
-          <MyBookingsPage
-            onBackToHome={handleBackToHome}
-            onBookNew={handleOpenBookingPage}
+          <Route
+            path="/doctors"
+            element={
+              <DoctorBookingPage
+                preSelectedDoctorId={activeDoctorId}
+                initialSpecialty={filterSpecialty}
+                initialLocation={filterLocation}
+                onBackToHome={handleBackToHome}
+                onViewMyBookings={handleOpenMyBookings}
+                onVideoConsult={handleOpenVideoConsult}
+              />
+            }
           />
-        )}
-
-        {/* ==================== PAGE 3: DEDICATED TELECONSULT / SPECIALTIES PAGE ==================== */}
-        {currentPage === 'video-consult' && (
-          <VideoConsultPage
-            initialSpecialtyId={consultSpecialty}
-            onBackToHome={handleBackToHome}
-            onBookInClinic={handleOpenBookingPage}
-            onViewMyBookings={handleOpenMyBookings}
+          <Route
+            path="/my-bookings"
+            element={
+              <MyBookingsPage
+                onBackToHome={handleBackToHome}
+                onBookNew={handleOpenBookingPage}
+              />
+            }
           />
-        )}
+          <Route
+            path="/video-consult"
+            element={
+              <VideoConsultPage
+                initialSpecialtyId={consultSpecialty}
+                onBackToHome={handleBackToHome}
+                onBookInClinic={handleOpenBookingPage}
+                onViewMyBookings={handleOpenMyBookings}
+              />
+            }
+          />
+          <Route
+            path="/video-consult/:specialty"
+            element={
+              <VideoConsultPage
+                initialSpecialtyId={consultSpecialty}
+                onBackToHome={handleBackToHome}
+                onBookInClinic={handleOpenBookingPage}
+                onViewMyBookings={handleOpenMyBookings}
+              />
+            }
+          />
+          <Route path="/terms" element={<TermsOfServicePage />} />
+          <Route path="/privacy" element={<PrivacyPolicyPage />} />
+          <Route
+            path="/profile"
+            element={
+              <ProfilePage
+                user={currentUser}
+                onLogout={handleProfileLogout}
+                onJoinVideoRoom={handleOpenVideoConsult}
+              />
+            }
+          />
+          <Route
+            path="/profile/:tab"
+            element={
+              <ProfilePage
+                user={currentUser}
+                onLogout={handleProfileLogout}
+                onJoinVideoRoom={handleOpenVideoConsult}
+              />
+            }
+          />
+          <Route
+            path="/"
+            element={
+              <>
+                {/* Hero Banner Section */}
+                <HeroBanner
+                  onBookClick={handleOpenBookingPage}
+                  onQuickSearch={handleQuickSearch}
+                />
 
-        {/* ==================== PAGE 4: TERMS OF SERVICE ==================== */}
-        {currentPage === 'terms' && <TermsOfServicePage />}
+                {/* Start a Video Consult / Clinic Visit Quick Action Card */}
+                <QuickConsultSection
+                  onStartVideoConsult={handleOpenVideoConsult}
+                  onFindClinicDoctors={handleQuickSearch}
+                />
 
-        {/* ==================== PAGE 5: PRIVACY POLICY ==================== */}
-        {currentPage === 'privacy' && <PrivacyPolicyPage />}
+                {/* Practo-Style Online Doctor Consult by Health Concern Strip */}
+                <OnlineConsultStrip
+                  onOpenVideoConsult={handleOpenVideoConsult}
+                  onSelectSpecialty={(specId) =>
+                    handleQuickSearch({ specialty: specId, location: 'all' })
+                  }
+                />
 
-        {/* ==================== PAGE 4: MAIN HOMEPAGE ==================== */}
-        {currentPage === 'home' && (
-          <>
-            {/* Hero Banner Section */}
-            <HeroBanner
-              onBookClick={handleOpenBookingPage}
-              onQuickSearch={handleQuickSearch}
-            />
+                {/* Ticker / Specialty Marquee */}
+                <Ticker />
 
-            {/* Start a Video Consult / Clinic Visit Quick Action Card */}
-            <QuickConsultSection
-              onStartVideoConsult={handleOpenVideoConsult}
-              onFindClinicDoctors={handleQuickSearch}
-            />
+                {/* About Us Section */}
+                <AboutSection />
 
-            {/* Practo-Style Online Doctor Consult by Health Concern Strip */}
-            <OnlineConsultStrip
-              onOpenVideoConsult={handleOpenVideoConsult}
-              onSelectSpecialty={(specId) => handleQuickSearch({ specialty: specId, location: 'all' })}
-            />
+                {/* How It Works Section (replaces Digital Healthcare Services) */}
+                <HowItWorksSection />
 
-            {/* Ticker / Specialty Marquee */}
-            <Ticker />
+                {/* Doctors Care Team Section with direct Book Slot action */}
+                <TeamSection
+                  onSelectDoctor={handleSelectDoctor}
+                  onViewAllDoctors={handleOpenBookingPage}
+                />
 
-            {/* About Us Section */}
-            <AboutSection />
+                {/* Preventive Health Packages & Quick Consultation Section */}
+                <AppointmentSection onBookAppointment={handleOpenBookingPage} />
 
-            {/* How It Works Section (replaces Digital Healthcare Services) */}
-            <HowItWorksSection />
+                {/* Need Help Now — Emergency Care & Clinic Hours */}
+                <EmergencyCareSection onBookClinicVisit={handleOpenBookingPage} />
 
-            {/* Doctors Care Team Section with direct Book Slot action */}
-            <TeamSection
-              onSelectDoctor={handleSelectDoctor}
-              onViewAllDoctors={handleOpenBookingPage}
-            />
+                {/* Patient Feedback / Testimonials */}
+                <FeedbackSection />
 
-            {/* Preventive Health Packages & Quick Consultation Section */}
-            <AppointmentSection
-              onBookAppointment={handleOpenBookingPage}
-            />
-
-            {/* Need Help Now — Emergency Care & Clinic Hours */}
-            <EmergencyCareSection
-              onBookClinicVisit={handleOpenBookingPage}
-            />
-
-            {/* Patient Feedback / Testimonials */}
-            <FeedbackSection />
-
-            {/* FAQ — Common Questions */}
-            <FaqSection />
-
-          </>
-        )}
+                {/* FAQ — Common Questions */}
+                <FaqSection />
+              </>
+            }
+          />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
       </main>
 
       {/* Footer Section */}
-      <Footer onTermsClick={handleOpenTerms} onPrivacyClick={handleOpenPrivacy} />
+      {currentPage !== 'profile' && (
+        <Footer onTermsClick={handleOpenTerms} onPrivacyClick={handleOpenPrivacy} />
+      )}
 
       {/* ================= PRACTO-STYLE MOBILE BOTTOM NAVIGATION BAR ================= */}
       <nav

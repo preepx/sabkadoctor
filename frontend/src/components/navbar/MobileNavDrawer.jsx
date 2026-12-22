@@ -13,6 +13,7 @@ export default function MobileNavDrawer({
   onVideoConsultClick,
   onSelectSpecialty,
   onMyAppointmentsClick,
+  onProfileClick,
   onOpenAuth,
   onLogout,
   user,
@@ -111,15 +112,19 @@ export default function MobileNavDrawer({
       <div className="pt-3 border-t border-slate-100 flex flex-col gap-2.5">
         {user ? (
           <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50">
-            <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => handleAction(onProfileClick)}
+              className="flex items-center gap-2.5 text-left"
+            >
               <div className="w-8 h-8 rounded-full bg-[#1857D6] text-white flex items-center justify-center text-xs font-bold">
                 <User className="w-4 h-4" />
               </div>
               <div>
-                <p className="text-xs font-bold text-[#0A1D37]">{user.name}</p>
-                <p className="text-[11px] text-slate-500">{user.phone}</p>
+                <p className="text-xs font-bold text-[#0A1D37]">{user.fullName || user.name}</p>
+                <p className="text-[11px] text-slate-500">{user.email || user.phone || 'View Profile'}</p>
               </div>
-            </div>
+            </button>
             <button
               type="button"
               onClick={onLogout}
