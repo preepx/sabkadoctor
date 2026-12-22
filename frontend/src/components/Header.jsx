@@ -167,69 +167,6 @@ export default function Header({
 
           {/* Desktop Right Actions */}
           <div className="hidden lg:flex items-center gap-2.5 xl:gap-3.5 shrink-0">
-            {user ? (
-              <div className="relative">
-                <button
-                  type="button"
-                  onClick={() => setUserDropdownOpen((prev) => !prev)}
-                  aria-label="Account menu"
-                  className="w-10 h-10 rounded-full border-[1.5px] border-[#0E85F2] bg-white text-[#0E85F2] text-[13px] font-bold flex items-center justify-center hover:bg-blue-50 transition-colors"
-                >
-                  {getUserInitials(user.fullName || user.name)}
-                </button>
-
-                {userDropdownOpen && (
-                  <div className="absolute right-0 top-full mt-2 w-52 bg-white rounded-xl shadow-xl border border-slate-100 py-1.5 z-50">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setUserDropdownOpen(false);
-                        onProfileClick && onProfileClick();
-                      }}
-                      className="w-full px-4 py-2.5 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2"
-                    >
-                      <User className="w-4 h-4 text-[#1857D6]" />
-                      <span>My Profile</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setUserDropdownOpen(false);
-                        onMyAppointmentsClick && onMyAppointmentsClick();
-                      }}
-                      className="w-full px-4 py-2.5 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center justify-between"
-                    >
-                      <span className="flex items-center gap-2">
-                        <CalendarCheck className="w-4 h-4 text-[#1857D6]" />
-                        <span>My Appointments</span>
-                      </span>
-                      {bookedCount > 0 && (
-                        <span className="px-1.5 py-0.5 rounded-full bg-[#1857D6] text-white text-[10px] font-bold">
-                          {bookedCount}
-                        </span>
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleLogout}
-                      className="w-full px-4 py-2.5 text-left text-xs font-semibold text-rose-600 hover:bg-rose-50/50 flex items-center gap-2"
-                    >
-                      <LogOut className="w-4 h-4" />
-                      <span>Logout</span>
-                    </button>
-                  </div>
-                )}
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setLoginModalOpen(true)}
-                className="px-3.5 xl:px-4 py-1.5 xl:py-2 rounded-[9px] border border-[#334155] bg-white text-[#0A1D37] text-[12px] xl:text-[13px] font-semibold hover:bg-slate-50 transition-colors whitespace-nowrap"
-              >
-                Login / Signup
-              </button>
-            )}
-
             <button
               type="button"
               onClick={onBookClick}
@@ -242,6 +179,78 @@ export default function Header({
                 className="w-4 h-4"
               />
             </button>
+
+            {user ? (
+              <div
+                className="relative"
+                onMouseEnter={() => setUserDropdownOpen(true)}
+                onMouseLeave={() => setUserDropdownOpen(false)}
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    setUserDropdownOpen(false);
+                    onProfileClick && onProfileClick();
+                  }}
+                  aria-label="Account menu"
+                  className="w-10 h-10 rounded-full border-[1.5px] border-[#0E85F2] bg-white text-[#0E85F2] text-[13px] font-bold flex items-center justify-center hover:bg-blue-50 transition-colors"
+                >
+                  {getUserInitials(user.fullName || user.name)}
+                </button>
+
+                {userDropdownOpen && (
+                  <div className="absolute right-0 top-full pt-2 z-50">
+                    <div className="w-52 bg-white rounded-xl shadow-xl border border-slate-100 py-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setUserDropdownOpen(false);
+                          onProfileClick && onProfileClick();
+                        }}
+                        className="w-full px-4 py-2.5 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2"
+                      >
+                        <User className="w-4 h-4 text-[#1857D6]" />
+                        <span>My Profile</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setUserDropdownOpen(false);
+                          onMyAppointmentsClick && onMyAppointmentsClick();
+                        }}
+                        className="w-full px-4 py-2.5 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center justify-between"
+                      >
+                        <span className="flex items-center gap-2">
+                          <CalendarCheck className="w-4 h-4 text-[#1857D6]" />
+                          <span>My Appointments</span>
+                        </span>
+                        {bookedCount > 0 && (
+                          <span className="px-1.5 py-0.5 rounded-full bg-[#1857D6] text-white text-[10px] font-bold">
+                            {bookedCount}
+                          </span>
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleLogout}
+                        className="w-full px-4 py-2.5 text-left text-xs font-semibold text-rose-600 hover:bg-rose-50/50 flex items-center gap-2"
+                      >
+                        <LogOut className="w-4 h-4" />
+                        <span>Logout</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setLoginModalOpen(true)}
+                className="px-3.5 xl:px-4 py-1.5 xl:py-2 rounded-[9px] border border-[#334155] bg-white text-[#0A1D37] text-[12px] xl:text-[13px] font-semibold hover:bg-slate-50 transition-colors whitespace-nowrap"
+              >
+                Login / Signup
+              </button>
+            )}
           </div>
 
           {/* Mobile Menu Toggle */}
@@ -288,7 +297,7 @@ export default function Header({
         onAuthSuccess={(userData) => {
           updateUser(userData);
           setLoginModalOpen(false);
-          onProfileClick && onProfileClick();
+          onHomeClick && onHomeClick();
         }}
       />
     </>
