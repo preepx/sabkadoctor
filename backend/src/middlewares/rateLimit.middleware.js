@@ -1,4 +1,4 @@
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 
 function createLimiter({ windowMs, max, message }) {
   return rateLimit({
