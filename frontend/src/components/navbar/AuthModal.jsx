@@ -4,25 +4,24 @@ import PhoneInput, { isValidPhoneNumber } from 'react-phone-number-input';
 import 'react-phone-number-input/style.css';
 import OtpInputBoxes from './OtpInputBoxes';
 import CaptchaBox from './CaptchaBox';
-
-const API_BASE = import.meta.env.VITE_API_URL || '';
+import { apiUrl } from '../../config/api';
 
 async function authRequest(endpoint, body) {
   let response;
   try {
-    response = await fetch(`${API_BASE}/api/auth${endpoint}`, {
+    response = await fetch(apiUrl(`/api/auth${endpoint}`), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     });
   } catch {
-    throw new Error('Cannot connect to auth server. Make sure backend is running on port 5000.');
+    throw new Error('Cannot connect to auth server. Please check VITE_API_URL and make sure the backend is running.');
   }
 
   const data = await response.json().catch(() => null);
   if (!response.ok || data?.success === false) {
     if (!data && response.status >= 500) {
-      throw new Error('Backend server is not reachable on port 5000. Please start the backend server (cd backend && npm run dev).');
+      throw new Error('Backend server is not reachable. Please make sure the backend is running.');
     }
     throw new Error(data?.message || 'Authentication request failed.');
   }

@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Check, Loader2 } from 'lucide-react';
-
-const API_BASE = import.meta.env.VITE_API_URL || '';
+import { apiUrl } from '../../config/api';
 
 /**
  * Reusable reCAPTCHA-style "I'm not a robot" verification widget backed by /api/auth/captcha.
@@ -29,7 +28,7 @@ export default function CaptchaBox({
 
     setVerifying(true);
     try {
-      const res = await fetch(`${API_BASE}/api/auth/captcha`);
+      const res = await fetch(apiUrl('/api/auth/captcha'));
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.captchaToken) {
         onTokenChange(data.captchaToken);
