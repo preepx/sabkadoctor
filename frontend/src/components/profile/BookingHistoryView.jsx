@@ -240,21 +240,21 @@ export default function BookingHistoryView({ onOpenDetails, onBookAgain, onResch
           </div>
 
           {/* Card 2: Next Booking */}
-          <div className="bg-[#15803D] rounded-[16px] p-5 text-white shadow-[0_8px_22px_rgba(21,128,61,0.22)]">
-            <p className="text-[11px] font-bold tracking-[0.06em] uppercase text-white/90">
+          <div className="rounded-[16px] p-5 border border-[#5FB2F9] bg-[linear-gradient(180deg,#F5FAFF_0%,#CBE7FD_100%)] shadow-[0_6px_22px_rgba(14,133,242,0.08)]">
+            <p className="text-[11px] font-bold tracking-[0.06em] uppercase text-[#0F172A]">
               NEXT BOOKING
             </p>
-            <h3 className="text-[18px] font-bold text-white mt-2 leading-snug">
+            <h3 className="text-[18px] font-bold text-[#0F172A] mt-2 leading-snug">
               Dr. Priya Sharma
             </h3>
-            <p className="text-[12.5px] text-white/90 mt-1">
+            <p className="text-[12.5px] text-[#475569] mt-1">
               Fri, 19 Dec &bull; 6:00 PM &bull; Video consult
             </p>
 
             <button
               type="button"
               onClick={() => onReschedule(BOOKING_HISTORY_ITEMS[0])}
-              className="w-full mt-4 py-2.5 px-4 rounded-full bg-white hover:bg-emerald-50 text-[#15803D] text-[13px] font-semibold shadow-sm transition-colors"
+              className="w-full mt-4 py-2.5 px-4 rounded-full bg-[linear-gradient(90deg,#0061CD_0%,#34A4F6_100%)] hover:brightness-105 text-white text-[13px] font-semibold shadow-[0_4px_14px_rgba(14,133,242,0.28)] transition-all"
             >
               Reschedule booking
             </button>

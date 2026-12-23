@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import env from '../config/env.js';
 import User from '../models/User.model.js';
+import ProfileInfo from '../models/ProfileInfo.model.js';
 import Otp from '../models/Otp.model.js';
 import { sendOtpEmail } from '../services/email.service.js';
 import { generateAuthToken } from '../services/token.service.js';
@@ -191,6 +192,15 @@ export const signupVerifyOtp = asyncHandler(async (req, res) => {
     isEmailVerified: true,
   });
 
+  const profile = await ProfileInfo.create({
+    userId: user._id,
+    fullName,
+    email,
+    mobileNumber,
+    age: 28,
+    gender: 'Male',
+  });
+
   const token = generateAuthToken(user);
 
   res.status(201).json(
@@ -198,7 +208,10 @@ export const signupVerifyOtp = asyncHandler(async (req, res) => {
       201,
       {
         token,
-        user: user.toSafeObject(),
+        user: {
+          ...profile.toProfileObject(),
+          isEmailVerified: user.isEmailVerified,
+        },
       },
       'Account created and verified successfully.'
     )
@@ -223,6 +236,18 @@ export const login = asyncHandler(async (req, res) => {
     throw new ApiError(401, 'Invalid email or password.');
   }
 
+  let profile = await ProfileInfo.findOne({ userId: user._id });
+  if (!profile) {
+    profile = await ProfileInfo.create({
+      userId: user._id,
+      fullName: user.fullName,
+      email: user.email,
+      mobileNumber: user.mobileNumber,
+      age: 28,
+      gender: 'Male',
+    });
+  }
+
   const token = generateAuthToken(user);
 
   res.status(200).json(
@@ -230,7 +255,10 @@ export const login = asyncHandler(async (req, res) => {
       200,
       {
         token,
-        user: user.toSafeObject(),
+        user: {
+          ...profile.toProfileObject(),
+          isEmailVerified: user.isEmailVerified,
+        },
       },
       'Logged in successfully.'
     )

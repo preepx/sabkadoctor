@@ -2,10 +2,18 @@ import React, { useState, useRef } from 'react';
 import { Pencil } from 'lucide-react';
 import { getUserInitials } from './ProfileBannerCard';
 
-export default function ProfileEditView({ profile, onCancel, onSave }) {
+export default function ProfileEditView({
+  profile,
+  onCancel,
+  onSave,
+  saving = false,
+  saveError = '',
+}) {
   const [formData, setFormData] = useState(profile);
   const [canEditMobile, setCanEditMobile] = useState(false);
   const [photoError, setPhotoError] = useState('');
+  const [pendingPhotoBase64, setPendingPhotoBase64] = useState('');
+  const [removePhotoRequested, setRemovePhotoRequested] = useState(false);
   const fileInputRef = useRef(null);
 
   const initials = getUserInitials(formData.fullName);
@@ -29,7 +37,10 @@ export default function ProfileEditView({ profile, onCancel, onSave }) {
     setPhotoError('');
     const reader = new FileReader();
     reader.onload = () => {
-      setFormData((prev) => ({ ...prev, photoUrl: String(reader.result || '') }));
+      const dataUri = String(reader.result || '');
+      setFormData((prev) => ({ ...prev, photoUrl: dataUri }));
+      setPendingPhotoBase64(dataUri);
+      setRemovePhotoRequested(false);
     };
     reader.readAsDataURL(file);
   };
@@ -37,11 +48,13 @@ export default function ProfileEditView({ profile, onCancel, onSave }) {
   const handleSubmit = (e) => {
     e.preventDefault();
     onSave({
-      ...formData,
       fullName: formData.fullName.trim() || profile.fullName,
       email: formData.email.trim() || profile.email,
       mobileNumber: formData.mobileNumber.trim() || profile.mobileNumber,
       age: Number(formData.age) || profile.age,
+      gender: formData.gender,
+      ...(pendingPhotoBase64 ? { photoBase64: pendingPhotoBase64 } : {}),
+      ...(removePhotoRequested ? { removePhoto: true } : {}),
     });
   };
 
@@ -223,6 +236,12 @@ export default function ProfileEditView({ profile, onCancel, onSave }) {
             </div>
           )}
 
+          {saveError && (
+            <div className="mt-3 px-4 py-2.5 rounded-[10px] bg-red-50 border border-red-200 text-[#DC2626] text-[12.5px] font-medium">
+              {saveError}
+            </div>
+          )}
+
           {/* Footer Note + Action Buttons */}
           <div className="mt-5 pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <p className="text-[12px] text-[#64748B]">
@@ -233,15 +252,17 @@ export default function ProfileEditView({ profile, onCancel, onSave }) {
               <button
                 type="button"
                 onClick={onCancel}
-                className="px-5 py-2 rounded-full border border-slate-200 bg-white text-[#0F172A] text-[13px] font-semibold hover:bg-slate-50 transition-colors"
+                disabled={saving}
+                className="px-5 py-2 rounded-full border border-slate-200 bg-white text-[#0F172A] text-[13px] font-semibold hover:bg-slate-50 transition-colors disabled:opacity-60"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 rounded-full bg-gradient-to-r from-[#0B7CE6] to-[#34A4F6] text-white text-[13px] font-semibold shadow-[0_4px_14px_rgba(14,133,242,0.28)] hover:brightness-105 active:scale-[0.98] transition-all"
+                disabled={saving}
+                className="px-5 py-2 rounded-full bg-gradient-to-r from-[#0B7CE6] to-[#34A4F6] text-white text-[13px] font-semibold shadow-[0_4px_14px_rgba(14,133,242,0.28)] hover:brightness-105 active:scale-[0.98] transition-all disabled:opacity-60"
               >
-                Save changes
+                {saving ? 'Saving...' : 'Save changes'}
               </button>
             </div>
           </div>
@@ -286,28 +307,17 @@ export default function ProfileEditView({ profile, onCancel, onSave }) {
                 <p className="text-[11.5px] text-[#64748B] mt-1.5">
                   JPG or PNG, up to 2 MB
                 </p>
-                {formData.photoUrl && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setFormData((prev) => ({ ...prev, photoUrl: '' }))
-                    }
-                    className="text-[12px] font-semibold text-[#DC2626] hover:underline mt-0.5"
-                  >
-                    Remove photo
-                  </button>
-                )}
-                {!formData.photoUrl && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setFormData((prev) => ({ ...prev, photoUrl: '' }))
-                    }
-                    className="text-[12px] font-semibold text-[#DC2626] hover:underline mt-0.5"
-                  >
-                    Remove photo
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFormData((prev) => ({ ...prev, photoUrl: '' }));
+                    setPendingPhotoBase64('');
+                    setRemovePhotoRequested(true);
+                  }}
+                  className="text-[12px] font-semibold text-[#DC2626] hover:underline mt-0.5"
+                >
+                  Remove photo
+                </button>
               </div>
             </div>
 

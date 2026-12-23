@@ -59,6 +59,7 @@ userSchema.methods.toSafeObject = function toSafeObject() {
     mobileNumber: this.mobileNumber,
     phone: this.mobileNumber,
     isEmailVerified: this.isEmailVerified,
+    createdAt: this.createdAt,
   };
 };
 

@@ -10,6 +10,7 @@ import ProfileEditView from '../components/profile/ProfileEditView';
 import BookingHistoryView from '../components/profile/BookingHistoryView';
 import VideoCallHistoryView from '../components/profile/VideoCallHistoryView';
 import SettingsView from '../components/profile/SettingsView';
+import { profileApi } from '../config/api';
 
 const RECENT_BOOKINGS = [
   {
@@ -85,6 +86,17 @@ function formatMobileDisplay(rawMobile) {
   return rawMobile;
 }
 
+function formatCreatedAt(rawDate) {
+  if (!rawDate) return '2 Oct 2026';
+  const d = new Date(rawDate);
+  if (Number.isNaN(d.getTime())) return '2 Oct 2026';
+  return d.toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
 function buildInitialProfile(user) {
   return {
     fullName: user?.fullName || user?.name || 'Rahul Sharma',
@@ -92,31 +104,76 @@ function buildInitialProfile(user) {
     email: user?.email || 'rahul@example.com',
     age: user?.age || 28,
     gender: user?.gender || 'Male',
+    photoUrl: user?.photoUrl || '',
+    createdAtLabel: formatCreatedAt(user?.createdAt),
   };
 }
 
 const VALID_TABS = new Set(['profile', 'bookings', 'video-calls', 'prescriptions', 'settings']);
 
-export default function ProfilePage({ user, onLogout, onJoinVideoRoom }) {
+export default function ProfilePage({ user, onUserUpdate, onLogout, onJoinVideoRoom }) {
   const { tab } = useParams();
   const navigate = useNavigate();
   const activeTab = VALID_TABS.has(tab) ? tab : 'profile';
 
   const handleSelectTab = (nextTab) => {
     setIsEditing(false);
+    setSaveError('');
     navigate(nextTab === 'profile' ? '/profile' : `/profile/${nextTab}`);
   };
   const [profile, setProfile] = useState(() => buildInitialProfile(user));
   const [isEditing, setIsEditing] = useState(false);
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [saveError, setSaveError] = useState('');
   const [selectedBooking, setSelectedBooking] = useState(null);
-  const [notificationsEnabled, setNotificationsEnabled] = useState(true);
-  const [smsReminders, setSmsReminders] = useState(true);
 
   useEffect(() => {
     if (user) {
       setProfile(buildInitialProfile(user));
     }
   }, [user]);
+
+  useEffect(() => {
+    const token = localStorage.getItem('meditics_token');
+    if (!token) return;
+
+    let cancelled = false;
+    profileApi
+      .getProfile()
+      .then((res) => {
+        if (cancelled) return;
+        const dbUser = res?.user || res?.data?.user;
+        if (dbUser) {
+          localStorage.setItem('meditics_user', JSON.stringify(dbUser));
+          setProfile(buildInitialProfile(dbUser));
+          onUserUpdate && onUserUpdate(dbUser);
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const handleSaveProfile = async (payload) => {
+    setSavingProfile(true);
+    setSaveError('');
+    try {
+      const res = await profileApi.updateProfile(payload);
+      const updatedUser = res?.user || res?.data?.user;
+      if (updatedUser) {
+        localStorage.setItem('meditics_user', JSON.stringify(updatedUser));
+        setProfile(buildInitialProfile(updatedUser));
+        onUserUpdate && onUserUpdate(updatedUser);
+      }
+      setIsEditing(false);
+    } catch (err) {
+      setSaveError(err.message || 'Could not save profile changes.');
+    } finally {
+      setSavingProfile(false);
+    }
+  };
 
   const counts = {
     totalBookings: 12,
@@ -150,11 +207,13 @@ export default function ProfilePage({ user, onLogout, onJoinVideoRoom }) {
               isEditing ? (
                 <ProfileEditView
                   profile={profile}
-                  onCancel={() => setIsEditing(false)}
-                  onSave={(updated) => {
-                    setProfile(updated);
+                  saving={savingProfile}
+                  saveError={saveError}
+                  onCancel={() => {
+                    setSaveError('');
                     setIsEditing(false);
                   }}
+                  onSave={handleSaveProfile}
                 />
               ) : (
                 <>

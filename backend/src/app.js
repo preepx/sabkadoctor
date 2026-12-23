@@ -30,6 +30,7 @@ app.use(
     credentials: true,
   })
 );
+app.use('/api/profile', express.json({ limit: '5mb' }));
 app.use(express.json({ limit: '10kb' }));
 app.use(express.urlencoded({ extended: true }));
 

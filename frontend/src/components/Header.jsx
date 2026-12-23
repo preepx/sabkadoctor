@@ -193,9 +193,17 @@ export default function Header({
                     onProfileClick && onProfileClick();
                   }}
                   aria-label="Account menu"
-                  className="w-10 h-10 rounded-full border-[1.5px] border-[#0E85F2] bg-white text-[#0E85F2] text-[13px] font-bold flex items-center justify-center hover:bg-blue-50 transition-colors"
+                  className="w-10 h-10 rounded-full border-[1.5px] border-[#0E85F2] bg-white text-[#0E85F2] text-[13px] font-bold flex items-center justify-center hover:bg-blue-50 transition-colors overflow-hidden"
                 >
-                  {getUserInitials(user.fullName || user.name)}
+                  {user.photoUrl ? (
+                    <img
+                      src={user.photoUrl}
+                      alt={user.fullName || user.name}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    getUserInitials(user.fullName || user.name)
+                  )}
                 </button>
 
                 {userDropdownOpen && (

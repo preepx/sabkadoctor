@@ -215,6 +215,7 @@ export default function App() {
             element={
               <ProfilePage
                 user={currentUser}
+                onUserUpdate={setCurrentUser}
                 onLogout={handleProfileLogout}
                 onJoinVideoRoom={handleOpenVideoConsult}
               />
@@ -225,6 +226,7 @@ export default function App() {
             element={
               <ProfilePage
                 user={currentUser}
+                onUserUpdate={setCurrentUser}
                 onLogout={handleProfileLogout}
                 onJoinVideoRoom={handleOpenVideoConsult}
               />

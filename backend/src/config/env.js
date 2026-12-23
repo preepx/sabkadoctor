@@ -12,6 +12,12 @@ const env = {
   brevoApiKey: process.env.BREVO_API_KEY || '',
   brevoFromEmail: process.env.BREVO_FROM_EMAIL || '',
   otpExpiryMinutes: Number(process.env.OTP_EXPIRY_MINUTES) || 5,
+  cloudinaryCloudName:
+    process.env.CLOUDINARY_CLOUD_NAME || process.env.CLOUD_NAME || '',
+  cloudinaryApiKey:
+    process.env.CLOUDINARY_API_KEY || process.env.CLOUD_API_KEY || '',
+  cloudinaryApiSecret:
+    process.env.CLOUDINARY_API_SECRET || process.env.CLOUD_API_SECRET || '',
 };
 
 export default env;
