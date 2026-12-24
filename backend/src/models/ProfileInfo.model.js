@@ -25,7 +25,7 @@ const profileInfoSchema = new mongoose.Schema(
     },
     mobileNumber: {
       type: String,
-      required: [true, 'Mobile number is required'],
+      default: '',
       trim: true,
     },
     age: {

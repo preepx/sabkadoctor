@@ -12,6 +12,8 @@ import {
   FileText,
   Plus,
   Download,
+  ArrowRight,
+  ArrowLeft,
 } from 'lucide-react';
 
 function getInitials(name = 'PS') {
@@ -29,7 +31,8 @@ export default function VideoConsultationModal({
   doctor,
   onClose,
 }) {
-  const [step, setStep] = useState('connecting'); // 'connecting' | 'meeting'
+  const [step, setStep] = useState('payment'); // 'payment' | 'connecting' | 'meeting' | 'summary'
+  const [agreedTerms, setAgreedTerms] = useState(true);
   const [progress, setProgress] = useState(68);
   const [doctorJoined, setDoctorJoined] = useState(false);
 
@@ -47,7 +50,8 @@ export default function VideoConsultationModal({
   useEffect(() => {
     if (!isOpen || !doctor) return;
 
-    setStep('connecting');
+    setStep('payment');
+    setAgreedTerms(true);
     setProgress(68);
     setDoctorJoined(false);
     setIsMicOn(true);
@@ -97,6 +101,12 @@ export default function VideoConsultationModal({
         text: "Thanks, I'm reviewing these now.",
       },
     ]);
+  }, [isOpen, doctor]);
+
+  useEffect(() => {
+    if (!isOpen || step !== 'connecting') return;
+    setProgress(68);
+    setDoctorJoined(false);
 
     const t1 = setTimeout(() => {
       setProgress(100);
@@ -111,7 +121,7 @@ export default function VideoConsultationModal({
       clearTimeout(t1);
       clearTimeout(t2);
     };
-  }, [isOpen, doctor]);
+  }, [isOpen, step]);
 
   useEffect(() => {
     if (!isOpen || step !== 'meeting') return;
@@ -185,6 +195,210 @@ export default function VideoConsultationModal({
       role="dialog"
       aria-modal="true"
     >
+      {/* ==================== SCREEN 0: CONFIRM PAYMENT OVERLAY ==================== */}
+      {step === 'payment' && (
+        <div className="relative w-full max-w-[780px] bg-white rounded-[20px] shadow-2xl overflow-hidden max-h-[94vh] flex flex-col">
+          {/* Blue Wave Header with paymentbg.png */}
+          <div className="relative bg-[linear-gradient(90deg,#0061CD_0%,#47B8F7_100%)] px-5 sm:px-7 pt-5 pb-10 text-white shrink-0 overflow-hidden">
+            <img
+              src="/video-consult-assets/paymentbg.png"
+              alt=""
+              className="absolute inset-0 w-full h-full object-cover object-right pointer-events-none select-none opacity-85"
+            />
+
+            <div className="relative z-10 flex items-start justify-between gap-4">
+              <div className="flex items-start gap-3">
+                <img
+                  src="/video-consult-assets/fluent_payment-16-filled.svg"
+                  alt=""
+                  className="w-5 h-5 mt-1 shrink-0"
+                />
+                <div>
+                  <h2 className="text-[18px] sm:text-[21px] font-bold text-white leading-tight">
+                    Confirm Payment
+                  </h2>
+                  <p className="text-[12px] sm:text-[13px] text-white/90 mt-1">
+                    Review your consultation before you pay
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close payment"
+                className="w-9 h-9 rounded-full bg-white text-[#0F172A] flex items-center justify-center shadow-sm hover:bg-slate-100 transition-colors shrink-0"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Bottom White Wave */}
+            <svg
+              viewBox="0 0 1440 90"
+              className="absolute bottom-0 left-0 w-full h-6 sm:h-8 pointer-events-none"
+              preserveAspectRatio="none"
+            >
+              <path
+                d="M0,24 C360,88 1080,0 1440,56 L1440,90 L0,90 Z"
+                fill="#FFFFFF"
+              />
+            </svg>
+          </div>
+
+          {/* Payment Body */}
+          <div className="p-5 sm:p-8 overflow-y-auto">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+              {/* Left Column: Doctor Card + Consultation Summary */}
+              <div className="md:col-span-6 space-y-5">
+                {/* Doctor Card */}
+                <div className="rounded-[16px] border border-[#DCE6F2] p-4 flex items-start justify-between gap-3 bg-white">
+                  <div className="flex items-start gap-3.5 min-w-0">
+                    <div className="w-12 h-12 rounded-full bg-[#4AAFF5] text-white font-bold text-[15px] flex items-center justify-center shrink-0">
+                      {getInitials(doctor.name)}
+                    </div>
+
+                    <div className="min-w-0">
+                      <h3 className="text-[16px] font-bold text-[#0F172A] leading-snug truncate">
+                        {doctor.name}
+                      </h3>
+                      <p className="text-[12.5px] text-[#64748B] truncate">
+                        {doctor.specialty}
+                      </p>
+                      <p className="text-[12px] text-[#64748B] mt-0.5">
+                        {doctor.qual} &bull; {doctor.exp}
+                      </p>
+                      <p className="text-[12px] font-semibold text-[#B45309] mt-1">
+                        &#9733; {doctor.rating} ({doctor.reviews} reviews)
+                      </p>
+                    </div>
+                  </div>
+
+                  <span className="px-2.5 py-1 rounded-full bg-white border border-[#86EFAC] text-[#15803D] text-[11px] font-semibold shrink-0">
+                    &#10003; Verified
+                  </span>
+                </div>
+
+                {/* Your Consultation Table */}
+                <div>
+                  <h4 className="text-[15px] font-bold text-[#0F172A] mb-3">
+                    Your consultation
+                  </h4>
+
+                  <div className="space-y-2.5 text-[13px]">
+                    <div className="flex items-center justify-between gap-4">
+                      <span className="text-[#64748B]">Type</span>
+                      <span className="font-bold text-[#0F172A] text-right">
+                        Video consultation
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-4">
+                      <span className="text-[#64748B]">When</span>
+                      <span className="font-bold text-[#0F172A] text-right">
+                        Connect now &bull; about 60 secs
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-4">
+                      <span className="text-[#64748B]">Patient</span>
+                      <span className="font-bold text-[#0F172A] text-right">
+                        {patientFullName}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-4">
+                      <span className="text-[#64748B]">Includes</span>
+                      <span className="font-bold text-[#0F172A] text-right">
+                        Prescription + 7-day chat follow-up
+                      </span>
+                    </div>
+                  </div>
+
+                  <p className="mt-4 pt-3 border-t border-slate-100 text-[12px] text-[#64748B]">
+                    Nothing is charged until you confirm.
+                  </p>
+                </div>
+              </div>
+
+              {/* Right Column: Payment Summary Card */}
+              <div className="md:col-span-6 rounded-[16px] border border-[#DCE6F2] p-5 bg-white">
+                <h3 className="text-[17px] font-bold text-[#0F172A]">
+                  Payment summary
+                </h3>
+
+                <div className="mt-4 space-y-2.5 text-[13px]">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[#64748B]">Consultation fee</span>
+                    <span className="font-bold text-[#0F172A]">{doctor.fee}</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-[#64748B]">Taxes</span>
+                    <span className="text-[#64748B]">As applicable</span>
+                  </div>
+                </div>
+
+                <div className="mt-4 pt-3.5 border-t border-slate-200 flex items-center justify-between">
+                  <span className="text-[15px] font-bold text-[#0F172A]">
+                    Total to pay
+                  </span>
+                  <span className="text-[22px] font-bold text-[#0F172A]">
+                    {doctor.fee}
+                  </span>
+                </div>
+
+                <div className="mt-4 rounded-[12px] bg-[#F1F5FC] p-3.5 text-[12px] text-[#475569] leading-relaxed">
+                  Doctor connects within about 60 seconds of payment. Cancellation and refunds
+                  follow our policy.
+                </div>
+
+                <label className="mt-4 flex items-start gap-2.5 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={agreedTerms}
+                    onChange={(e) => setAgreedTerms(e.target.checked)}
+                    className="sr-only"
+                  />
+                  <span
+                    className={`mt-0.5 w-4 h-4 rounded-full flex items-center justify-center shrink-0 transition-colors ${
+                      agreedTerms
+                        ? 'bg-[#3CA9F5] text-white'
+                        : 'border border-slate-300 bg-white'
+                    }`}
+                  >
+                    {agreedTerms && <Check className="w-3 h-3 stroke-[3]" />}
+                  </span>
+                  <span className="text-[12px] text-[#334155] leading-snug">
+                    I agree to the Terms and Refund &amp; Cancellation Policy.
+                  </span>
+                </label>
+
+                <button
+                  type="button"
+                  disabled={!agreedTerms}
+                  onClick={() => setStep('connecting')}
+                  className="mt-4 w-full py-2.5 px-5 rounded-full bg-[linear-gradient(90deg,#0061CD_0%,#34A4F6_100%)] text-white text-[13.5px] font-semibold shadow-[0_6px_16px_rgba(14,133,242,0.3)] hover:brightness-105 active:scale-[0.99] transition-all disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
+                >
+                  <span>Pay {doctor.fee} securely</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+
+                <p className="mt-3 text-[11.5px] text-[#64748B] leading-relaxed">
+                  Payments are processed by Razorpay. You&apos;ll see their secure payment window
+                  next.
+                </p>
+
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="mt-2.5 inline-flex items-center gap-1 text-[12px] font-semibold text-[#0B7CE6] hover:underline"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Go back</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* ==================== SCREEN 1: LOADING OVERLAY ==================== */}
       {step === 'connecting' && (
         <div className="relative w-full max-w-[760px] bg-white rounded-[20px] shadow-2xl overflow-hidden max-h-[94vh] flex flex-col">

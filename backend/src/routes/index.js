@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import authRoutes from './auth.routes.js';
+import oauthRoutes from './oauth.routes.js';
 import profileRoutes from './profile.routes.js';
 
 const router = Router();
@@ -13,6 +14,7 @@ router.get('/health', (_req, res) => {
 });
 
 router.use('/auth', authRoutes);
+router.use('/auth/oauth', oauthRoutes);
 router.use('/profile', profileRoutes);
 
 export default router;

@@ -26,9 +26,9 @@ export async function apiRequest(
       headers,
       ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
     });
-  } catch {
+  } catch (networkErr) {
     throw new Error(
-      'Cannot connect to server. Please check VITE_API_URL and make sure the backend is running.'
+      `Cannot connect to server (${apiUrl(path)}). Please make sure the backend is running on port 5000.`
     );
   }
 
@@ -54,6 +54,13 @@ export const authApi = {
       method: 'POST',
       body,
       defaultError: 'Authentication request failed.',
+    });
+  },
+  googleLogin({ code, idToken }) {
+    return apiRequest('/api/auth/oauth/google', {
+      method: 'POST',
+      body: { code, idToken },
+      defaultError: 'Google authentication failed.',
     });
   },
   getMe() {

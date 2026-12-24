@@ -20,15 +20,32 @@ const userSchema = new mongoose.Schema(
     },
     mobileNumber: {
       type: String,
-      required: [true, 'Mobile number is required'],
       trim: true,
+      default: '',
       // Intentionally NOT unique: different email accounts may share the same mobile number
     },
     password: {
       type: String,
-      required: [true, 'Password is required'],
+      required: function isPasswordRequired() {
+        return Array.isArray(this.authProviders)
+          ? this.authProviders.includes('local')
+          : true;
+      },
       minlength: [6, 'Password must be at least 6 characters'],
       select: false,
+    },
+    authProviders: {
+      type: [String],
+      enum: ['local', 'google'],
+      default: ['local'],
+    },
+    googleId: {
+      type: String,
+      default: undefined,
+    },
+    profilePicture: {
+      type: String,
+      default: '',
     },
     isEmailVerified: {
       type: Boolean,
@@ -40,13 +57,22 @@ const userSchema = new mongoose.Schema(
   }
 );
 
+userSchema.index(
+  { googleId: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { googleId: { $type: 'string' } },
+  }
+);
+
 userSchema.pre('save', async function hashPassword(next) {
-  if (!this.isModified('password')) return next();
+  if (!this.isModified('password') || !this.password) return next();
   this.password = await bcrypt.hash(this.password, 10);
   next();
 });
 
 userSchema.methods.comparePassword = function comparePassword(candidatePassword) {
+  if (!this.password) return Promise.resolve(false);
   return bcrypt.compare(candidatePassword, this.password);
 };
 
@@ -56,8 +82,10 @@ userSchema.methods.toSafeObject = function toSafeObject() {
     name: this.fullName,
     fullName: this.fullName,
     email: this.email,
-    mobileNumber: this.mobileNumber,
-    phone: this.mobileNumber,
+    mobileNumber: this.mobileNumber || '',
+    phone: this.mobileNumber || '',
+    profilePicture: this.profilePicture || '',
+    authProviders: this.authProviders || ['local'],
     isEmailVerified: this.isEmailVerified,
     createdAt: this.createdAt,
   };

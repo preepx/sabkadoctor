@@ -4,6 +4,8 @@ import PhoneInput, { isValidPhoneNumber } from 'react-phone-number-input';
 import 'react-phone-number-input/style.css';
 import OtpInputBoxes from './OtpInputBoxes';
 import CaptchaBox from './CaptchaBox';
+import GoogleAuthButton from './GoogleAuthButton';
+import AppleAuthButton from './AppleAuthButton';
 import { authApi } from '../../config/api';
 
 async function authRequest(endpoint, body) {
@@ -41,6 +43,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
   const [showPassword, setShowPassword] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
+  const [oauthLoading, setOauthLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [devOtpHint, setDevOtpHint] = useState('');
   const [resendTimer, setResendTimer] = useState(0);
@@ -89,43 +92,43 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
     window.addEventListener('keydown', handleKeyDown);
 
     const handleResendSignupOtp = async () => {
-    if (resendTimer > 0 || submitting) return;
-    setErrorMsg('');
-    setSubmitting(true);
-    try {
-      const data = await authRequest('/signup/resend-otp', {
-        fullName: fullName.trim(),
-        email: email.trim(),
-      });
-      setOtpValue('');
-      setDevOtpHint(data.devOtp || '');
-      setResendTimer(60);
-    } catch (err) {
-      setErrorMsg(err.message || 'Could not resend OTP.');
-    } finally {
-      setSubmitting(false);
-    }
-  };
+      if (resendTimer > 0 || submitting) return;
+      setErrorMsg('');
+      setSubmitting(true);
+      try {
+        const data = await authRequest('/signup/resend-otp', {
+          fullName: fullName.trim(),
+          email: email.trim(),
+        });
+        setOtpValue('');
+        setDevOtpHint(data.devOtp || '');
+        setResendTimer(60);
+      } catch (err) {
+        setErrorMsg(err.message || 'Could not resend OTP.');
+      } finally {
+        setSubmitting(false);
+      }
+    };
 
-  const handleResendForgotOtp = async () => {
-    if (resendTimer > 0 || submitting) return;
-    setErrorMsg('');
-    setSubmitting(true);
-    try {
-      const data = await authRequest('/forgot-password/resend-otp', {
-        email: email.trim(),
-      });
-      setOtpValue('');
-      setDevOtpHint(data.devOtp || '');
-      setResendTimer(60);
-    } catch (err) {
-      setErrorMsg(err.message || 'Could not resend OTP.');
-    } finally {
-      setSubmitting(false);
-    }
-  };
+    const handleResendForgotOtp = async () => {
+      if (resendTimer > 0 || submitting) return;
+      setErrorMsg('');
+      setSubmitting(true);
+      try {
+        const data = await authRequest('/forgot-password/resend-otp', {
+          email: email.trim(),
+        });
+        setOtpValue('');
+        setDevOtpHint(data.devOtp || '');
+        setResendTimer(60);
+      } catch (err) {
+        setErrorMsg(err.message || 'Could not resend OTP.');
+      } finally {
+        setSubmitting(false);
+      }
+    };
 
-  return () => {
+    return () => {
       document.documentElement.style.overflow = originalHtmlOverflow;
       document.body.style.overflow = originalBodyOverflow;
       document.body.style.paddingRight = originalBodyPaddingRight;
@@ -195,7 +198,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     const cleanEmail = email.trim();
-    if (!cleanEmail || submitting) return;
+    if (!cleanEmail || submitting || oauthLoading) return;
 
     setErrorMsg('');
 
@@ -373,7 +376,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
       aria-modal="true"
       aria-labelledby="auth-modal-heading"
     >
-      <div className="relative w-full max-w-[760px] md:h-[500px] bg-transparent rounded-[24px] shadow-2xl overflow-hidden flex flex-col md:flex-row touch-auto my-auto">
+      <div className="relative w-full max-w-[760px] md:min-h-[520px] max-h-[92vh] bg-transparent rounded-[16px] shadow-2xl overflow-hidden flex flex-col md:flex-row touch-auto my-auto">
         {/* ==================== LEFT BRANDING PANEL ==================== */}
         <div
           className="relative w-full md:w-[41%] flex-shrink-0 px-5 py-4 md:px-6 md:py-5 text-white flex flex-col justify-between overflow-hidden"
@@ -461,43 +464,33 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
 
         {/* ==================== RIGHT FORM PANEL ==================== */}
         <div className="relative w-full md:w-[59%] bg-white px-5 py-4 md:px-7 md:py-4 flex flex-col justify-between overflow-hidden">
-          {/* Close Button */}
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close modal"
-            className="absolute top-3.5 right-3.5 z-20 w-8 h-8 rounded-full bg-white border border-slate-200/80 shadow-sm hover:bg-slate-50 flex items-center justify-center transition-colors"
-          >
-            <img src="/icons/Close Icon.svg" alt="" className="w-4 h-4" />
-          </button>
-
-          {/* Segmented Pill Tabs (hidden in Forgot Password mode) */}
+          {/* Top Header Row: Centered Pill Tabs + Aligned Close Button */}
           {!forgotMode ? (
-            <div className="pr-8 flex justify-center">
-              <div className="w-full max-w-[300px] flex items-center p-1 rounded-full bg-[#EFF4FF]">
+            <div className="flex items-center justify-between gap-2">
+              <div className="hidden sm:block w-8 shrink-0" aria-hidden="true" />
+              <div className="flex-1 flex justify-center">
+                <div className="w-full max-w-[300px] flex items-center p-1 rounded-full bg-[#EFF4FF]">
                 <button
                   type="button"
                   onClick={() => switchMode('login')}
-                  className={`flex-1 py-1.5 px-3 rounded-full text-[12.5px] font-bold flex items-center justify-center gap-1.5 transition-all ${
-                    authMode === 'login'
-                      ? 'text-white shadow-[0_6px_16px_rgba(14,123,232,0.35)]'
-                      : 'text-[#1E293B] hover:text-[#0055D4]'
-                  }`}
+                  className={`flex-1 py-1.5 px-3 rounded-full text-[12.5px] font-bold flex items-center justify-center gap-1.5 transition-all ${authMode === 'login'
+                    ? 'text-white shadow-[0_6px_16px_rgba(14,123,232,0.35)]'
+                    : 'text-[#1E293B] hover:text-[#0055D4]'
+                    }`}
                   style={
                     authMode === 'login'
                       ? {
-                          background:
-                            'linear-gradient(90deg, #0066E6 0%, #24A0F8 100%)',
-                        }
+                        background:
+                          'linear-gradient(90deg, #0066E6 0%, #24A0F8 100%)',
+                      }
                       : undefined
                   }
                 >
                   <img
                     src="/icons/Login Icon.svg"
                     alt=""
-                    className={`w-4 h-4 ${
-                      authMode === 'login' ? '' : 'brightness-0 opacity-75'
-                    }`}
+                    className={`w-4 h-4 ${authMode === 'login' ? '' : 'brightness-0 opacity-75'
+                      }`}
                   />
                   <span>Login</span>
                 </button>
@@ -505,45 +498,62 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
                 <button
                   type="button"
                   onClick={() => switchMode('signup')}
-                  className={`flex-1 py-1.5 px-3 rounded-full text-[12.5px] font-bold flex items-center justify-center gap-1.5 transition-all ${
-                    authMode === 'signup'
-                      ? 'text-white shadow-[0_6px_16px_rgba(14,123,232,0.35)]'
-                      : 'text-[#1E293B] hover:text-[#0055D4]'
-                  }`}
+                  className={`flex-1 py-1.5 px-3 rounded-full text-[12.5px] font-bold flex items-center justify-center gap-1.5 transition-all ${authMode === 'signup'
+                    ? 'text-white shadow-[0_6px_16px_rgba(14,123,232,0.35)]'
+                    : 'text-[#1E293B] hover:text-[#0055D4]'
+                    }`}
                   style={
                     authMode === 'signup'
                       ? {
-                          background:
-                            'linear-gradient(90deg, #0066E6 0%, #24A0F8 100%)',
-                        }
+                        background:
+                          'linear-gradient(90deg, #0066E6 0%, #24A0F8 100%)',
+                      }
                       : undefined
                   }
                 >
                   <img
                     src="/icons/Sign Up Icon.svg"
                     alt=""
-                    className={`w-4 h-4 ${
-                      authMode === 'signup' ? 'brightness-0 invert' : ''
-                    }`}
+                    className={`w-4 h-4 ${authMode === 'signup' ? 'brightness-0 invert' : ''
+                      }`}
                   />
                   <span>Sign Up</span>
                 </button>
               </div>
+              </div>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close modal"
+                className="w-8 h-8 rounded-full bg-white border border-slate-200/80 shadow-sm hover:bg-slate-50 flex items-center justify-center transition-colors shrink-0"
+              >
+                <img src="/icons/Close Icon.svg" alt="" className="w-4 h-4" />
+              </button>
             </div>
           ) : (
-            <div className="pr-8">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-[#0059D6]">
-                Reset Password
-              </p>
-              <h3 className="text-[18px] font-bold text-[#0A1D37] mt-0.5">
-                {forgotStep === 'email'
-                  ? 'Enter your registered email'
-                  : forgotStep === 'otp'
-                  ? 'Verify your email'
-                  : forgotStep === 'password'
-                  ? 'Set your new password'
-                  : 'All set!'}
-              </h3>
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#0059D6]">
+                  Reset Password
+                </p>
+                <h3 className="text-[18px] font-bold text-[#0A1D37] mt-0.5">
+                  {forgotStep === 'email'
+                    ? 'Enter your registered email'
+                    : forgotStep === 'otp'
+                      ? 'Verify your email'
+                      : forgotStep === 'password'
+                        ? 'Set your new password'
+                        : 'All set!'}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close modal"
+                className="w-8 h-8 rounded-full bg-white border border-slate-200/80 shadow-sm hover:bg-slate-50 flex items-center justify-center transition-colors shrink-0"
+              >
+                <img src="/icons/Close Icon.svg" alt="" className="w-4 h-4" />
+              </button>
             </div>
           )}
 
@@ -677,9 +687,8 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
                             <img
                               src="/icons/Show Password Button.svg"
                               alt=""
-                              className={`w-4 h-4 transition-opacity ${
-                                showPassword ? 'opacity-100 brightness-50' : 'opacity-80'
-                              }`}
+                              className={`w-4 h-4 transition-opacity ${showPassword ? 'opacity-100 brightness-50' : 'opacity-80'
+                                }`}
                             />
                           </button>
                         </div>
@@ -735,12 +744,12 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
                       {submitting
                         ? 'Please wait...'
                         : forgotStep === 'email'
-                        ? 'Send OTP'
-                        : forgotStep === 'otp'
-                        ? 'Verify OTP'
-                        : forgotStep === 'password'
-                        ? 'Reset Password'
-                        : 'Back to Login'}
+                          ? 'Send OTP'
+                          : forgotStep === 'otp'
+                            ? 'Verify OTP'
+                            : forgotStep === 'password'
+                              ? 'Reset Password'
+                              : 'Back to Login'}
                     </span>
                     <img
                       src="/icons/Forward arrow.svg"
@@ -765,7 +774,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
               </div>
             ) : authMode === 'login' ? (
               /* ==================== LOGIN FORM (EMAIL & PASSWORD ONLY) ==================== */
-              <form onSubmit={handleSubmit} className="space-y-3.5 my-auto">
+              <form onSubmit={handleSubmit} className="space-y-3.5 pt-3">
                 <div>
                   <label className="block text-[12px] font-bold text-[#1E293B] mb-1">
                     Email ID
@@ -814,9 +823,8 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
                       <img
                         src="/icons/Show Password Button.svg"
                         alt=""
-                        className={`w-4 h-4 transition-opacity ${
-                          showPassword ? 'opacity-100 brightness-50' : 'opacity-80'
-                        }`}
+                        className={`w-4 h-4 transition-opacity ${showPassword ? 'opacity-100 brightness-50' : 'opacity-80'
+                          }`}
                       />
                     </button>
                   </div>
@@ -842,7 +850,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
 
                 <button
                   type="submit"
-                  disabled={submitting}
+                  disabled={submitting || oauthLoading}
                   className="w-full py-2.5 px-5 mt-4 rounded-full text-white font-bold text-[14px] flex items-center justify-center gap-2 transition-all active:scale-[0.99] shadow-[0_8px_20px_-4px_rgba(0,114,235,0.5)] hover:brightness-105 disabled:opacity-60"
                   style={{
                     background:
@@ -856,6 +864,29 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
                     className="w-4 h-4"
                   />
                 </button>
+
+                <div className="flex items-center gap-3 pt-1">
+                  <span className="h-px flex-1 bg-slate-200" />
+                  <span className="text-[11.5px] font-medium text-slate-400">
+                    or continue with
+                  </span>
+                  <span className="h-px flex-1 bg-slate-200" />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <GoogleAuthButton
+                    label="Google"
+                    disabled={submitting || oauthLoading}
+                    onLoadingChange={setOauthLoading}
+                    onSuccess={completeAuth}
+                    onError={setErrorMsg}
+                  />
+                  <AppleAuthButton
+                    label="Apple"
+                    disabled={submitting || oauthLoading}
+                    onComingSoon={setErrorMsg}
+                  />
+                </div>
               </form>
             ) : otpStep ? (
               /* ==================== SIGN UP STEP 2: DEDICATED VERIFY EMAIL PAGE ==================== */
@@ -985,50 +1016,49 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
                     const localDigits = getIndianLocalDigits(mobileNumber);
                     const hasPhoneWarning = localDigits.length > 0 && localDigits.length !== 10;
                     const handleResendSignupOtp = async () => {
-    if (resendTimer > 0 || submitting) return;
-    setErrorMsg('');
-    setSubmitting(true);
-    try {
-      const data = await authRequest('/signup/resend-otp', {
-        fullName: fullName.trim(),
-        email: email.trim(),
-      });
-      setOtpValue('');
-      setDevOtpHint(data.devOtp || '');
-      setResendTimer(60);
-    } catch (err) {
-      setErrorMsg(err.message || 'Could not resend OTP.');
-    } finally {
-      setSubmitting(false);
-    }
-  };
+                      if (resendTimer > 0 || submitting) return;
+                      setErrorMsg('');
+                      setSubmitting(true);
+                      try {
+                        const data = await authRequest('/signup/resend-otp', {
+                          fullName: fullName.trim(),
+                          email: email.trim(),
+                        });
+                        setOtpValue('');
+                        setDevOtpHint(data.devOtp || '');
+                        setResendTimer(60);
+                      } catch (err) {
+                        setErrorMsg(err.message || 'Could not resend OTP.');
+                      } finally {
+                        setSubmitting(false);
+                      }
+                    };
 
-  const handleResendForgotOtp = async () => {
-    if (resendTimer > 0 || submitting) return;
-    setErrorMsg('');
-    setSubmitting(true);
-    try {
-      const data = await authRequest('/forgot-password/resend-otp', {
-        email: email.trim(),
-      });
-      setOtpValue('');
-      setDevOtpHint(data.devOtp || '');
-      setResendTimer(60);
-    } catch (err) {
-      setErrorMsg(err.message || 'Could not resend OTP.');
-    } finally {
-      setSubmitting(false);
-    }
-  };
+                    const handleResendForgotOtp = async () => {
+                      if (resendTimer > 0 || submitting) return;
+                      setErrorMsg('');
+                      setSubmitting(true);
+                      try {
+                        const data = await authRequest('/forgot-password/resend-otp', {
+                          email: email.trim(),
+                        });
+                        setOtpValue('');
+                        setDevOtpHint(data.devOtp || '');
+                        setResendTimer(60);
+                      } catch (err) {
+                        setErrorMsg(err.message || 'Could not resend OTP.');
+                      } finally {
+                        setSubmitting(false);
+                      }
+                    };
 
-  return (
+                    return (
                       <>
                         <div
-                          className={`flex items-center border rounded-full px-3.5 py-1.5 transition-colors bg-white ${
-                            hasPhoneWarning
-                              ? 'border-rose-400 focus-within:ring-2 focus-within:ring-rose-500/20 focus-within:border-rose-500'
-                              : 'border-slate-200 focus-within:ring-2 focus-within:ring-[#0066E6]/20 focus-within:border-[#0066E6]'
-                          }`}
+                          className={`flex items-center border rounded-full px-3.5 py-1.5 transition-colors bg-white ${hasPhoneWarning
+                            ? 'border-rose-400 focus-within:ring-2 focus-within:ring-rose-500/20 focus-within:border-rose-500'
+                            : 'border-slate-200 focus-within:ring-2 focus-within:ring-[#0066E6]/20 focus-within:border-[#0066E6]'
+                            }`}
                         >
                           <img
                             src="/icons/Phone Icon Container.svg"
@@ -1086,9 +1116,8 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
                       <img
                         src="/icons/Show Password Button.svg"
                         alt=""
-                        className={`w-4 h-4 transition-opacity ${
-                          showPassword ? 'opacity-100 brightness-50' : 'opacity-80'
-                        }`}
+                        className={`w-4 h-4 transition-opacity ${showPassword ? 'opacity-100 brightness-50' : 'opacity-80'
+                          }`}
                       />
                     </button>
                   </div>
@@ -1128,7 +1157,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
 
                 <button
                   type="submit"
-                  disabled={submitting}
+                  disabled={submitting || oauthLoading}
                   className="w-full py-2 px-5 mt-2 rounded-full text-white font-bold text-[13.5px] flex items-center justify-center gap-2 transition-all active:scale-[0.99] shadow-[0_8px_20px_-4px_rgba(0,114,235,0.5)] hover:brightness-105 disabled:opacity-60"
                   style={{
                     background:
@@ -1139,8 +1168,8 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
                     {submitting
                       ? 'Please wait...'
                       : otpStep
-                      ? 'Verify OTP & Create Account'
-                      : 'Send OTP'}
+                        ? 'Verify OTP & Create Account'
+                        : 'Send OTP'}
                   </span>
                   <img
                     src="/icons/Forward arrow.svg"
@@ -1148,6 +1177,33 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
                     className="w-4 h-4"
                   />
                 </button>
+
+                {!otpStep && (
+                  <>
+                    <div className="flex items-center gap-3 pt-1">
+                      <span className="h-px flex-1 bg-slate-200" />
+                      <span className="text-[11.5px] font-medium text-slate-400">
+                        Or
+                      </span>
+                      <span className="h-px flex-1 bg-slate-200" />
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <GoogleAuthButton
+                        label="Sign Up with Google"
+                        disabled={submitting || oauthLoading}
+                        onLoadingChange={setOauthLoading}
+                        onSuccess={completeAuth}
+                        onError={setErrorMsg}
+                      />
+                      <AppleAuthButton
+                        label="Sign Up with Apple"
+                        disabled={submitting || oauthLoading}
+                        onComingSoon={setErrorMsg}
+                      />
+                    </div>
+                  </>
+                )}
               </form>
             )}
           </div>

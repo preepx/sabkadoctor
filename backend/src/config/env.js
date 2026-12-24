@@ -20,10 +20,20 @@ const env = {
   mongoUri: process.env.MONGO_URI || '',
   jwtSecret,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
-  clientUrl: process.env.CLIENT_URL || 'http://localhost:3000',
+  clientUrl: process.env.CLIENT_URL || '',
+  backendUrl: process.env.BACKEND_URL || '',
   brevoApiKey: process.env.BREVO_API_KEY || '',
   brevoFromEmail: process.env.BREVO_FROM_EMAIL || '',
   otpExpiryMinutes: Number(process.env.OTP_EXPIRY_MINUTES) || 5,
+  cloudinaryCloudName:
+    process.env.CLOUDINARY_CLOUD_NAME || process.env.CLOUD_NAME || '',
+  cloudinaryApiKey:
+    process.env.CLOUDINARY_API_KEY || process.env.CLOUD_API_KEY || '',
+  cloudinaryApiSecret:
+    process.env.CLOUDINARY_API_SECRET || process.env.CLOUD_API_SECRET || '',
+  googleClientId: (process.env.GOOGLE_CLIENT_ID || '').trim(),
+  googleClientSecret: (process.env.GOOGLE_CLIENT_SECRET || '').trim(),
+  googleCallbackUrl: (process.env.GOOGLE_CALLBACK_URL || '').trim(),
   recaptchaSecretKey: (process.env.RECAPTCHA_SECRET_KEY || '').trim(),
   recaptchaAllowedHostnames,
 };
