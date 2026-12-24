@@ -229,8 +229,8 @@ export default function DoctorBookingPage({
                       setQuickFilterTab(tab.id);
                     }}
                     className={`px-4 py-2 rounded-full text-[12px] sm:text-[13px] font-semibold transition-all ${isActive
-                        ? 'bg-[#1469EE] text-white shadow-sm'
-                        : 'bg-white text-[#0A1D37] border border-[#E2ECF5] hover:border-[#1469EE]/40'
+                      ? 'bg-[#1469EE] text-white shadow-sm'
+                      : 'bg-white text-[#0A1D37] border border-[#E2ECF5] hover:border-[#1469EE]/40'
                       }`}
                   >
                     {tab.label}
@@ -368,8 +368,8 @@ export default function DoctorBookingPage({
                     type="button"
                     onClick={() => setConsultType('in-person')}
                     className={`p-4 rounded-2xl border text-left flex items-center gap-3.5 transition-all ${consultType === 'in-person'
-                        ? 'border-[#0D6DFD] bg-blue-50/60 ring-2 ring-[#0D6DFD]/20 text-[#041C33]'
-                        : 'border-slate-200 hover:border-slate-300 text-slate-700'
+                      ? 'border-[#0D6DFD] bg-blue-50/60 ring-2 ring-[#0D6DFD]/20 text-[#041C33]'
+                      : 'border-slate-200 hover:border-slate-300 text-slate-700'
                       }`}
                   >
                     <div className="w-10 h-10 rounded-xl bg-blue-100 text-[#0D6DFD] flex items-center justify-center flex-shrink-0">
@@ -385,8 +385,8 @@ export default function DoctorBookingPage({
                     type="button"
                     onClick={() => setConsultType('video')}
                     className={`p-4 rounded-2xl border text-left flex items-center gap-3.5 transition-all ${consultType === 'video'
-                        ? 'border-[#0D6DFD] bg-blue-50/60 ring-2 ring-[#0D6DFD]/20 text-[#041C33]'
-                        : 'border-slate-200 hover:border-slate-300 text-slate-700'
+                      ? 'border-[#0D6DFD] bg-blue-50/60 ring-2 ring-[#0D6DFD]/20 text-[#041C33]'
+                      : 'border-slate-200 hover:border-slate-300 text-slate-700'
                       }`}
                   >
                     <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center flex-shrink-0">
@@ -432,8 +432,8 @@ export default function DoctorBookingPage({
                           setSelectedSlot('');
                         }}
                         className={`flex-shrink-0 px-4 py-3 rounded-2xl text-center border transition-all ${isSelected
-                            ? 'bg-[#0D6DFD] text-white border-[#0D6DFD] shadow-lg scale-105'
-                            : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
+                          ? 'bg-[#0D6DFD] text-white border-[#0D6DFD] shadow-lg scale-105'
+                          : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
                           }`}
                       >
                         <span className="block text-[11px] font-semibold opacity-90">{d.label}</span>
@@ -463,8 +463,8 @@ export default function DoctorBookingPage({
                         type="button"
                         onClick={() => setSelectedSlot(slot)}
                         className={`px-3 py-2.5 rounded-xl text-xs font-bold border transition-all ${selectedSlot === slot
-                            ? 'bg-[#041C33] text-[#DBE9A1] border-[#041C33] shadow-lg scale-105'
-                            : 'bg-slate-50 hover:bg-blue-50 text-slate-800 border-slate-200 hover:border-[#0D6DFD]'
+                          ? 'bg-[#041C33] text-[#DBE9A1] border-[#041C33] shadow-lg scale-105'
+                          : 'bg-slate-50 hover:bg-blue-50 text-slate-800 border-slate-200 hover:border-[#0D6DFD]'
                           }`}
                       >
                         {slot}
@@ -485,8 +485,8 @@ export default function DoctorBookingPage({
                         type="button"
                         onClick={() => setSelectedSlot(slot)}
                         className={`px-3 py-2.5 rounded-xl text-xs font-bold border transition-all ${selectedSlot === slot
-                            ? 'bg-[#041C33] text-[#DBE9A1] border-[#041C33] shadow-lg scale-105'
-                            : 'bg-slate-50 hover:bg-blue-50 text-slate-800 border-slate-200 hover:border-[#0D6DFD]'
+                          ? 'bg-[#041C33] text-[#DBE9A1] border-[#041C33] shadow-lg scale-105'
+                          : 'bg-slate-50 hover:bg-blue-50 text-slate-800 border-slate-200 hover:border-[#0D6DFD]'
                           }`}
                       >
                         {slot}
@@ -507,8 +507,8 @@ export default function DoctorBookingPage({
                         type="button"
                         onClick={() => setSelectedSlot(slot)}
                         className={`px-3 py-2.5 rounded-xl text-xs font-bold border transition-all ${selectedSlot === slot
-                            ? 'bg-[#041C33] text-[#DBE9A1] border-[#041C33] shadow-lg scale-105'
-                            : 'bg-slate-50 hover:bg-blue-50 text-slate-800 border-slate-200 hover:border-[#0D6DFD]'
+                          ? 'bg-[#041C33] text-[#DBE9A1] border-[#041C33] shadow-lg scale-105'
+                          : 'bg-slate-50 hover:bg-blue-50 text-slate-800 border-slate-200 hover:border-[#0D6DFD]'
                           }`}
                       >
                         {slot}
@@ -614,8 +614,8 @@ export default function DoctorBookingPage({
                       type="submit"
                       disabled={!selectedSlot}
                       className={`inline-flex items-center gap-2 px-8 py-4 rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-xl ${selectedSlot
-                          ? 'bg-[#0D6DFD] hover:bg-[#041C33] text-white hover:scale-105'
-                          : 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                        ? 'bg-[#0D6DFD] hover:bg-[#041C33] text-white hover:scale-105'
+                        : 'bg-slate-200 text-slate-400 cursor-not-allowed'
                         }`}
                     >
                       <span>CONFIRM & BOOK SLOT</span>
