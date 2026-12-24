@@ -1,83 +1,78 @@
-import crypto from 'crypto';
 import env from '../config/env.js';
-import CaptchaChallenge from '../models/CaptchaChallenge.model.js';
 import { ApiError } from '../utils/ApiError.js';
 
-const CAPTCHA_EXPIRY_MS = 5 * 60 * 1000;
-
-function signPayload(payloadB64) {
-  return crypto
-    .createHmac('sha256', env.jwtSecret)
-    .update(payloadB64)
-    .digest('base64url');
-}
+const RECAPTCHA_VERIFY_URL = 'https://www.google.com/recaptcha/api/siteverify';
+const MAX_TOKEN_LENGTH = 4096;
+const VERIFY_TIMEOUT_MS = 8000;
 
 /**
- * Generates a single-use HMAC-signed checkbox CAPTCHA token stored in MongoDB (5 min TTL).
+ * Returns lightweight CAPTCHA provider configuration status without DB writes.
  */
 export async function createCaptchaChallenge() {
-  const nonce = crypto.randomBytes(16).toString('hex');
-  const exp = Date.now() + CAPTCHA_EXPIRY_MS;
-
-  await CaptchaChallenge.create({
-    nonce,
-    used: false,
-    expiresAt: new Date(exp),
-  });
-
-  const payloadB64 = Buffer.from(JSON.stringify({ nonce, exp })).toString('base64url');
-  const sig = signPayload(payloadB64);
-
   return {
-    captchaToken: `${payloadB64}.${sig}`,
+    provider: 'recaptcha-v2',
+    configured: Boolean(env.recaptchaSecretKey),
   };
 }
 
 /**
- * Atomically verifies and consumes a single-use CAPTCHA token so it cannot be replayed.
+ * Verifies a Google reCAPTCHA v2 token server-side against Google's siteverify API.
+ * Enforces token validity, optional hostname allowlist, and fails closed.
  */
-export async function verifyCaptcha(captchaToken = '', captchaChecked = false) {
-  if (!captchaChecked || !captchaToken) {
-    throw new ApiError(400, 'Please verify that you are not a robot.');
+export async function verifyCaptcha(captchaToken = '', options = {}) {
+  const { remoteIp = '' } = typeof options === 'object' && options !== null ? options : {};
+
+  if (!env.recaptchaSecretKey) {
+    throw new ApiError(
+      500,
+      'reCAPTCHA verification is not configured on the server. Please set RECAPTCHA_SECRET_KEY.'
+    );
   }
 
-  const parts = String(captchaToken).split('.');
-  if (parts.length !== 2) {
-    throw new ApiError(400, 'Invalid verification token. Please check the box again.');
+  const token = typeof captchaToken === 'string' ? captchaToken.trim() : '';
+  if (!token || token.length > MAX_TOKEN_LENGTH) {
+    throw new ApiError(400, 'Please complete the "I\'m not a robot" verification.');
   }
 
-  const [payloadB64, sig] = parts;
-  const expectedSig = signPayload(payloadB64);
-  if (
-    sig.length !== expectedSig.length ||
-    !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expectedSig))
-  ) {
-    throw new ApiError(400, 'Invalid verification token. Please check the box again.');
+  const formData = new URLSearchParams();
+  formData.append('secret', env.recaptchaSecretKey);
+  formData.append('response', token);
+  if (remoteIp) {
+    formData.append('remoteip', remoteIp);
   }
 
-  let payload;
+  let data;
   try {
-    payload = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8'));
-  } catch {
-    throw new ApiError(400, 'Invalid verification token. Please check the box again.');
+    const response = await fetch(RECAPTCHA_VERIFY_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: formData.toString(),
+      signal: AbortSignal.timeout(VERIFY_TIMEOUT_MS),
+    });
+
+    if (!response.ok) {
+      throw new Error(`reCAPTCHA HTTP ${response.status}`);
+    }
+
+    data = await response.json();
+  } catch (error) {
+    console.error('[Captcha] reCAPTCHA verification request failed:', error?.message || error);
+    throw new ApiError(503, 'Could not verify reCAPTCHA right now. Please try again.');
   }
 
-  if (!payload.nonce || !payload.exp || Date.now() > payload.exp) {
-    throw new ApiError(400, 'Verification expired. Please check the box again.');
+  if (!data?.success) {
+    const errorCodes = Array.isArray(data?.['error-codes']) ? data['error-codes'].join(', ') : '';
+    if (env.nodeEnv !== 'production' && errorCodes) {
+      console.warn('[Captcha] reCAPTCHA rejected token:', errorCodes);
+    }
+    throw new ApiError(400, 'reCAPTCHA verification failed or expired. Please try again.');
   }
 
-  // Atomic single-use consumption prevents Postman / script replay attacks
-  const consumed = await CaptchaChallenge.findOneAndUpdate(
-    {
-      nonce: payload.nonce,
-      used: false,
-      expiresAt: { $gt: new Date() },
-    },
-    { $set: { used: true } },
-    { new: true }
-  );
-
-  if (!consumed) {
-    throw new ApiError(400, 'Verification already used or expired. Please check the box again.');
+  if (env.recaptchaAllowedHostnames.length > 0) {
+    const returnedHostname = String(data.hostname || '').toLowerCase();
+    if (!returnedHostname || !env.recaptchaAllowedHostnames.includes(returnedHostname)) {
+      console.warn('[Captcha] Rejected unexpected hostname:', returnedHostname);
+      throw new ApiError(400, 'reCAPTCHA domain is not allowed.');
+    }
   }
 }

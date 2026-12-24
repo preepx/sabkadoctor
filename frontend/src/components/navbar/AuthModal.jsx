@@ -202,7 +202,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
     // Client-side validations before hitting server
     if (forgotMode && forgotStep === 'email') {
       if (!captchaChecked || !captchaToken) {
-        setErrorMsg('Please check "I\'m not a robot" to continue.');
+        setErrorMsg('Please complete the "I\'m not a robot" verification.');
         return;
       }
     }
@@ -228,7 +228,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
         return;
       }
       if (!otpStep && (!captchaChecked || !captchaToken)) {
-        setErrorMsg('Please check "I\'m not a robot" to continue.');
+        setErrorMsg('Please complete the "I\'m not a robot" verification.');
         return;
       }
     }
@@ -241,7 +241,6 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
           const data = await authRequest('/forgot-password/send-otp', {
             email: cleanEmail,
             captchaToken,
-            captchaChecked,
           });
           setOtpValue('');
           setDevOtpHint(data.devOtp || '');
@@ -296,7 +295,6 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
           mobileNumber,
           password,
           captchaToken,
-          captchaChecked,
         });
         setOtpValue('');
         setDevOtpHint(data.devOtp || '');
@@ -320,7 +318,10 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
       completeAuth(data);
     } catch (err) {
       setErrorMsg(err.message || 'Something went wrong. Please try again.');
-      if (!otpStep && !forgotMode) {
+      const usesCaptcha =
+        (!forgotMode && authMode === 'signup' && !otpStep) ||
+        (forgotMode && forgotStep === 'email');
+      if (usesCaptcha) {
         setCaptchaRefresh((prev) => prev + 1);
       }
     } finally {
@@ -367,15 +368,15 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-start sm:items-center justify-center p-4 bg-slate-900/55 backdrop-blur-sm overscroll-none font-inter animate-in fade-in duration-150 overflow-y-auto"
+      className="fixed inset-0 z-[100] flex items-start sm:items-center justify-center p-3 bg-slate-900/55 backdrop-blur-sm overscroll-none font-inter animate-in fade-in duration-150 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-modal-heading"
     >
-      <div className="relative w-full max-w-[780px] md:min-h-[520px] bg-transparent rounded-[24px] shadow-2xl overflow-hidden flex flex-col md:flex-row touch-auto my-auto">
+      <div className="relative w-full max-w-[760px] md:h-[500px] bg-transparent rounded-[24px] shadow-2xl overflow-hidden flex flex-col md:flex-row touch-auto my-auto">
         {/* ==================== LEFT BRANDING PANEL ==================== */}
         <div
-          className="relative w-full md:w-[42%] flex-shrink-0 px-6 py-5 md:p-7 text-white flex flex-col justify-between overflow-hidden"
+          className="relative w-full md:w-[41%] flex-shrink-0 px-5 py-4 md:px-6 md:py-5 text-white flex flex-col justify-between overflow-hidden"
           style={{
             background:
               'linear-gradient(155deg, #0055D4 0%, #0E7BE8 55%, #2EB8FA 100%)',
@@ -391,13 +392,13 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
 
           {/* Top Brand + Headline */}
           <div className="relative z-10">
-            <div className="flex items-center gap-2.5 mb-5 md:mb-7 select-none">
+            <div className="flex items-center gap-2.5 mb-3 md:mb-5 select-none">
               <img
                 src="/icons/Healthcare symbol.svg"
                 alt="Sabka Doctor"
-                className="w-8 h-8 flex-shrink-0 drop-shadow-sm"
+                className="w-7 h-7 flex-shrink-0 drop-shadow-sm"
               />
-              <span className="text-[18px] font-extrabold tracking-tight leading-none">
+              <span className="text-[17px] font-extrabold tracking-tight leading-none">
                 <span className="text-white">Sabka </span>
                 <span className="text-[#16C79A]">Doctor</span>
               </span>
@@ -405,7 +406,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
 
             <h2
               id="auth-modal-heading"
-              className="text-[22px] md:text-[26px] font-bold leading-[1.2] tracking-tight text-white"
+              className="text-[20px] md:text-[23px] font-bold leading-[1.2] tracking-tight text-white"
             >
               {forgotMode ? (
                 'Forgot password?'
@@ -424,7 +425,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
               )}
             </h2>
 
-            <p className="mt-2.5 text-[13px] leading-relaxed text-blue-50/90 max-w-[230px]">
+            <p className="mt-2 text-[12.5px] leading-relaxed text-blue-50/90 max-w-[230px]">
               {forgotMode
                 ? 'Verify your email with an OTP and set a new password.'
                 : 'Access your doctor consultations and medical prescriptions'}
@@ -432,34 +433,34 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
           </div>
 
           {/* Bottom Trust Card & Note */}
-          <div className="relative z-10 mt-6 md:mt-0">
-            <div className="bg-white rounded-2xl p-3.5 shadow-lg flex items-center gap-3 text-left">
-              <div className="w-10 h-10 rounded-full bg-[#EDF3FE] flex items-center justify-center flex-shrink-0">
+          <div className="relative z-10 mt-4 md:mt-0">
+            <div className="bg-white rounded-2xl p-2.5 shadow-lg flex items-center gap-3 text-left">
+              <div className="w-9 h-9 rounded-full bg-[#EDF3FE] flex items-center justify-center flex-shrink-0">
                 <img
                   src="/icons/Patient Icon Background.svg"
                   alt=""
-                  className="w-10 h-10"
+                  className="w-9 h-9"
                 />
               </div>
               <div className="min-w-0">
-                <p className="text-[13px] font-bold text-[#0A1D37] leading-tight">
+                <p className="text-[12.5px] font-bold text-[#0A1D37] leading-tight">
                   For Patients
                 </p>
-                <p className="text-[11px] text-[#64748B] mt-0.5 leading-snug">
+                <p className="text-[10.5px] text-[#64748B] mt-0.5 leading-snug">
                   Consult trusted doctors, anytime.
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2 mt-3.5 text-white/95 text-[11.5px] font-medium">
-              <ShieldCheck className="w-4 h-4 flex-shrink-0" />
+            <div className="flex items-center gap-2 mt-2.5 text-white/95 text-[11px] font-medium">
+              <ShieldCheck className="w-3.5 h-3.5 flex-shrink-0" />
               <span>Trusted by thousands of patients &amp; doctors</span>
             </div>
           </div>
         </div>
 
         {/* ==================== RIGHT FORM PANEL ==================== */}
-        <div className="relative w-full md:w-[58%] bg-white px-6 py-5 md:px-8 md:py-6 flex flex-col justify-between overflow-hidden">
+        <div className="relative w-full md:w-[59%] bg-white px-5 py-4 md:px-7 md:py-4 flex flex-col justify-between overflow-hidden">
           {/* Close Button */}
           <button
             type="button"
@@ -477,7 +478,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
                 <button
                   type="button"
                   onClick={() => switchMode('login')}
-                  className={`flex-1 py-2 px-3 rounded-full text-[13px] font-bold flex items-center justify-center gap-1.5 transition-all ${
+                  className={`flex-1 py-1.5 px-3 rounded-full text-[12.5px] font-bold flex items-center justify-center gap-1.5 transition-all ${
                     authMode === 'login'
                       ? 'text-white shadow-[0_6px_16px_rgba(14,123,232,0.35)]'
                       : 'text-[#1E293B] hover:text-[#0055D4]'
@@ -504,7 +505,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
                 <button
                   type="button"
                   onClick={() => switchMode('signup')}
-                  className={`flex-1 py-2 px-3 rounded-full text-[13px] font-bold flex items-center justify-center gap-1.5 transition-all ${
+                  className={`flex-1 py-1.5 px-3 rounded-full text-[12.5px] font-bold flex items-center justify-center gap-1.5 transition-all ${
                     authMode === 'signup'
                       ? 'text-white shadow-[0_6px_16px_rgba(14,123,232,0.35)]'
                       : 'text-[#1E293B] hover:text-[#0055D4]'
@@ -557,7 +558,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
           )}
 
           {/* Active Form Body */}
-          <div className="flex-1 pt-5 pb-3">
+          <div className="flex-1 min-h-0 overflow-y-auto pt-3 pb-2 flex flex-col">
             {forgotMode ? (
               /* ==================== FORGOT PASSWORD FORM ==================== */
               <div>
@@ -586,7 +587,6 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
                       </div>
 
                       <CaptchaBox
-                        checked={captchaChecked}
                         onCheckedChange={setCaptchaChecked}
                         onTokenChange={setCaptchaToken}
                         refreshSignal={captchaRefresh}
@@ -765,7 +765,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
               </div>
             ) : authMode === 'login' ? (
               /* ==================== LOGIN FORM (EMAIL & PASSWORD ONLY) ==================== */
-              <form onSubmit={handleSubmit} className="space-y-3.5">
+              <form onSubmit={handleSubmit} className="space-y-3.5 my-auto">
                 <div>
                   <label className="block text-[12px] font-bold text-[#1E293B] mb-1">
                     Email ID
@@ -829,6 +829,9 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
                         setForgotStep('email');
                         setErrorMsg('');
                         setDevOtpHint('');
+                        setCaptchaChecked(false);
+                        setCaptchaToken('');
+                        setCaptchaRefresh((prev) => prev + 1);
                       }}
                       className="text-[11.5px] font-bold text-[#0059D6] hover:underline"
                     >
@@ -929,9 +932,9 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
               </form>
             ) : (
               /* ==================== SIGN UP (CREATE AN ACCOUNT) FORM ==================== */
-              <form onSubmit={handleSubmit} className="space-y-2.5">
+              <form onSubmit={handleSubmit} className="space-y-1.5">
                 <div>
-                  <label className="block text-[11.5px] font-bold text-[#1E293B] mb-0.5">
+                  <label className="block text-[11px] font-bold text-[#1E293B] mb-0.5">
                     Full Name <span className="text-rose-500">*</span>
                   </label>
                   <div className="relative">
@@ -947,13 +950,13 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="e.g. Rahul Sharma"
-                      className="w-full pl-11 pr-4 py-2 text-[13px] text-slate-800 placeholder:text-slate-400 border border-slate-200 rounded-full focus:outline-none focus:ring-2 focus:ring-[#0066E6]/20 focus:border-[#0066E6] transition-colors disabled:bg-slate-50"
+                      className="w-full pl-11 pr-4 py-1.5 text-[12.5px] text-slate-800 placeholder:text-slate-400 border border-slate-200 rounded-full focus:outline-none focus:ring-2 focus:ring-[#0066E6]/20 focus:border-[#0066E6] transition-colors disabled:bg-slate-50"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[11.5px] font-bold text-[#1E293B] mb-0.5">
+                  <label className="block text-[11px] font-bold text-[#1E293B] mb-0.5">
                     Email Address <span className="text-rose-500">*</span>
                   </label>
                   <div className="relative">
@@ -969,13 +972,13 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="rahul@example.com"
-                      className="w-full pl-11 pr-4 py-2 text-[13px] text-slate-800 placeholder:text-slate-400 border border-slate-200 rounded-full focus:outline-none focus:ring-2 focus:ring-[#0066E6]/20 focus:border-[#0066E6] transition-colors disabled:bg-slate-50"
+                      className="w-full pl-11 pr-4 py-1.5 text-[12.5px] text-slate-800 placeholder:text-slate-400 border border-slate-200 rounded-full focus:outline-none focus:ring-2 focus:ring-[#0066E6]/20 focus:border-[#0066E6] transition-colors disabled:bg-slate-50"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[11.5px] font-bold text-[#1E293B] mb-0.5">
+                  <label className="block text-[11px] font-bold text-[#1E293B] mb-0.5">
                     Mobile Number <span className="text-rose-500">*</span>
                   </label>
                   {(() => {
@@ -1021,7 +1024,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
   return (
                       <>
                         <div
-                          className={`flex items-center border rounded-full px-3.5 py-2 transition-colors bg-white ${
+                          className={`flex items-center border rounded-full px-3.5 py-1.5 transition-colors bg-white ${
                             hasPhoneWarning
                               ? 'border-rose-400 focus-within:ring-2 focus-within:ring-rose-500/20 focus-within:border-rose-500'
                               : 'border-slate-200 focus-within:ring-2 focus-within:ring-[#0066E6]/20 focus-within:border-[#0066E6]'
@@ -1055,7 +1058,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
                 </div>
 
                 <div>
-                  <label className="block text-[11.5px] font-bold text-[#1E293B] mb-0.5">
+                  <label className="block text-[11px] font-bold text-[#1E293B] mb-0.5">
                     Password <span className="text-rose-500">*</span>
                   </label>
                   <div className="relative">
@@ -1072,7 +1075,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Create a password (min 6 chars)"
-                      className="w-full pl-11 pr-11 py-2 text-[13px] text-slate-800 placeholder:text-slate-400 border border-slate-200 rounded-full focus:outline-none focus:ring-2 focus:ring-[#0066E6]/20 focus:border-[#0066E6] transition-colors disabled:bg-slate-50"
+                      className="w-full pl-11 pr-11 py-1.5 text-[12.5px] text-slate-800 placeholder:text-slate-400 border border-slate-200 rounded-full focus:outline-none focus:ring-2 focus:ring-[#0066E6]/20 focus:border-[#0066E6] transition-colors disabled:bg-slate-50"
                     />
                     <button
                       type="button"
@@ -1118,7 +1121,6 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
                 )}
 
                 <CaptchaBox
-                  checked={captchaChecked}
                   onCheckedChange={setCaptchaChecked}
                   onTokenChange={setCaptchaToken}
                   refreshSignal={captchaRefresh}
@@ -1127,7 +1129,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full py-2.5 px-5 mt-3 rounded-full text-white font-bold text-[14px] flex items-center justify-center gap-2 transition-all active:scale-[0.99] shadow-[0_8px_20px_-4px_rgba(0,114,235,0.5)] hover:brightness-105 disabled:opacity-60"
+                  className="w-full py-2 px-5 mt-2 rounded-full text-white font-bold text-[13.5px] flex items-center justify-center gap-2 transition-all active:scale-[0.99] shadow-[0_8px_20px_-4px_rgba(0,114,235,0.5)] hover:brightness-105 disabled:opacity-60"
                   style={{
                     background:
                       'linear-gradient(90deg, #0059D6 0%, #107CEB 52%, #2CB7FA 100%)',
@@ -1152,7 +1154,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
 
           {/* Bottom Switch Prompt (Social Auth removed) */}
           {!forgotMode && (
-            <div className="pt-2 border-t border-slate-100">
+            <div className="pt-1.5 border-t border-slate-100">
               <p className="text-center text-[12px] text-slate-600">
                 {authMode === 'login' ? (
                   <>

@@ -22,6 +22,7 @@ function generateSixDigitOtp() {
 
 const OTP_COOLDOWN_MS = 60 * 1000;
 const MAX_OTP_RESENDS = 3;
+const MAX_OTP_ATTEMPTS = 5;
 
 async function createAndSendOtp({ email, purpose, recipientName }) {
   const existingOtp = await Otp.findOne({ email, purpose }).sort({ createdAt: -1 });
@@ -100,9 +101,25 @@ async function verifyStoredOtp({ email, purpose, otp, deleteOnSuccess = true }) 
     throw new ApiError(400, 'OTP has expired (5 minutes limit). Please request a new one.');
   }
 
+  if ((record.attempts || 0) >= MAX_OTP_ATTEMPTS) {
+    await Otp.deleteMany({ email, purpose });
+    throw new ApiError(429, 'Too many incorrect OTP attempts. Please request a new OTP.');
+  }
+
   const isMatch = await bcrypt.compare(String(otp).trim(), record.otpHash);
   if (!isMatch) {
-    throw new ApiError(400, 'Incorrect OTP. Please check and try again.');
+    const updated = await Otp.findOneAndUpdate(
+      { _id: record._id },
+      { $inc: { attempts: 1 } },
+      { new: true }
+    );
+    const attemptsUsed = updated?.attempts || MAX_OTP_ATTEMPTS;
+    if (attemptsUsed >= MAX_OTP_ATTEMPTS) {
+      await Otp.deleteMany({ email, purpose });
+      throw new ApiError(429, 'Too many incorrect OTP attempts. Please request a new OTP.');
+    }
+    const remaining = MAX_OTP_ATTEMPTS - attemptsUsed;
+    throw new ApiError(400, `Incorrect OTP. ${remaining} attempt(s) remaining.`);
   }
 
   if (deleteOnSuccess) {
@@ -116,7 +133,7 @@ async function verifyStoredOtp({ email, purpose, otp, deleteOnSuccess = true }) 
  */
 export const getCaptcha = asyncHandler(async (_req, res) => {
   const challenge = await createCaptchaChallenge();
-  res.status(200).json(new ApiResponse(200, challenge, 'CAPTCHA generated.'));
+  res.status(200).json(new ApiResponse(200, challenge, 'CAPTCHA provider status.'));
 });
 
 /**
@@ -124,7 +141,7 @@ export const getCaptcha = asyncHandler(async (_req, res) => {
  * Validates signup details, checks email uniqueness, and sends OTP.
  */
 export const signupSendOtp = asyncHandler(async (req, res) => {
-  await verifyCaptcha(req.body.captchaToken, req.body.captchaChecked);
+  await verifyCaptcha(req.body.captchaToken, { remoteIp: req.ip });
 
   const fullName = String(req.body.fullName || '').trim();
   if (fullName.length < 2) {
@@ -302,13 +319,15 @@ export const signupResendOtp = asyncHandler(async (req, res) => {
 });
 
 export const forgotPasswordSendOtp = asyncHandler(async (req, res) => {
-  await verifyCaptcha(req.body.captchaToken, req.body.captchaChecked);
+  await verifyCaptcha(req.body.captchaToken, { remoteIp: req.ip });
 
   const email = validateEmail(req.body.email);
 
+  const genericMessage = 'If an account exists with this email, a password reset OTP has been sent.';
   const user = await User.findOne({ email });
   if (!user) {
-    throw new ApiError(404, 'No account found with this email address.');
+    res.status(200).json(new ApiResponse(200, { email }, genericMessage));
+    return;
   }
 
   const emailResult = await createAndSendOtp({
@@ -324,7 +343,7 @@ export const forgotPasswordSendOtp = asyncHandler(async (req, res) => {
         email,
         ...(emailResult.devOtp ? { devOtp: emailResult.devOtp } : {}),
       },
-      'Password reset OTP sent to your email.'
+      genericMessage
     )
   );
 });
@@ -338,7 +357,7 @@ export const forgotPasswordResendOtp = asyncHandler(async (req, res) => {
 
   const user = await User.findOne({ email });
   if (!user) {
-    throw new ApiError(404, 'No account found with this email address.');
+    throw new ApiError(400, 'OTP session expired or not found. Please start again.');
   }
 
   const emailResult = await resendOtpForPurpose({
@@ -369,7 +388,7 @@ export const forgotPasswordVerifyOtp = asyncHandler(async (req, res) => {
 
   const user = await User.findOne({ email });
   if (!user) {
-    throw new ApiError(404, 'No account found with this email address.');
+    throw new ApiError(400, 'OTP has expired or is invalid. Please request a new one.');
   }
 
   await verifyStoredOtp({
@@ -397,7 +416,7 @@ export const forgotPasswordReset = asyncHandler(async (req, res) => {
 
   const user = await User.findOne({ email }).select('+password');
   if (!user) {
-    throw new ApiError(404, 'No account found with this email address.');
+    throw new ApiError(400, 'OTP has expired or is invalid. Please request a new one.');
   }
 
   await verifyStoredOtp({
