@@ -165,10 +165,10 @@ export default function CaptchaBox({
 
   return (
     <div className="pt-0.5">
-      <div className="h-[64px] w-full overflow-hidden">
+      <div className="h-[48px] w-full overflow-hidden">
         <div
           ref={containerRef}
-          className="origin-top-left scale-[0.82]"
+          style={{ transform: 'scale(0.62)', transformOrigin: 'top left' }}
         />
       </div>
       {widgetError && (

@@ -5,6 +5,7 @@ import {
 import FindDoctorHero from '../components/find-doctor/FindDoctorHero';
 import DoctorFilterCard from '../components/find-doctor/DoctorFilterCard';
 import FindDoctorCard from '../components/find-doctor/FindDoctorCard';
+import BookClinicSlotModal from '../components/find-doctor/BookClinicSlotModal';
 import {
   Calendar as CalendarIcon,
   MapPin,
@@ -46,6 +47,7 @@ export default function DoctorBookingPage({
     }
     return null;
   });
+  const [slotModalDoctor, setSlotModalDoctor] = useState(null);
 
   // Step: 'select-slot' or 'patient-details' or 'confirmation'
   const [step, setStep] = useState(preSelectedDoctorId ? 'select-slot' : 'doctor-list');
@@ -263,7 +265,7 @@ export default function DoctorBookingPage({
                   <FindDoctorCard
                     key={doc.id}
                     doctor={doc}
-                    onBookSlot={handleDoctorPick}
+                    onBookSlot={(pickedDoc) => setSlotModalDoctor(pickedDoc)}
                   />
                 ))}
               </div>
@@ -745,6 +747,12 @@ export default function DoctorBookingPage({
 
       </div>
 
+      <BookClinicSlotModal
+        isOpen={Boolean(slotModalDoctor)}
+        doctor={slotModalDoctor}
+        onClose={() => setSlotModalDoctor(null)}
+        onViewMyBookings={onViewMyBookings}
+      />
     </div>
   );
 }

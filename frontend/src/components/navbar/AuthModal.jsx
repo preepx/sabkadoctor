@@ -395,16 +395,12 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
 
           {/* Top Brand + Headline */}
           <div className="relative z-10">
-            <div className="flex items-center gap-2.5 mb-3 md:mb-5 select-none">
+            <div className="mb-3 md:mb-5 select-none">
               <img
-                src="/icons/Healthcare symbol.svg"
+                src="/assets/img/sabka-doctor-logo-transparent 1.png"
                 alt="Sabka Doctor"
-                className="w-7 h-7 flex-shrink-0 drop-shadow-sm"
+                className="h-9 md:h-10 w-auto object-contain"
               />
-              <span className="text-[17px] font-extrabold tracking-tight leading-none">
-                <span className="text-white">Sabka </span>
-                <span className="text-[#16C79A]">Doctor</span>
-              </span>
             </div>
 
             <h2
@@ -884,7 +880,9 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
                   <AppleAuthButton
                     label="Apple"
                     disabled={submitting || oauthLoading}
-                    onComingSoon={setErrorMsg}
+                    onLoadingChange={setOauthLoading}
+                    onSuccess={completeAuth}
+                    onError={setErrorMsg}
                   />
                 </div>
               </form>
@@ -1199,7 +1197,9 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
                       <AppleAuthButton
                         label="Sign Up with Apple"
                         disabled={submitting || oauthLoading}
-                        onComingSoon={setErrorMsg}
+                        onLoadingChange={setOauthLoading}
+                        onSuccess={completeAuth}
+                        onError={setErrorMsg}
                       />
                     </div>
                   </>

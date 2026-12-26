@@ -87,7 +87,7 @@ export default function VideoConsultPage({ initialSpecialtyId = 'all' }) {
       />
 
       {/* 3. Category Filter Pills + All Medical Specialities Grid */}
-      <section id="video-specialties-grid" className="bg-[#EAF3FC] py-8 sm:py-10">
+      <section id="video-specialties-grid" className="bg-[#EAF3FC] pt-6 pb-6 sm:pt-8 sm:pb-8">
         <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
           {/* Category Pill Tabs */}
           <div className="flex items-center gap-2.5 overflow-x-auto pb-3 no-scrollbar mb-6">

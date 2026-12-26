@@ -199,7 +199,7 @@ export default function VideoConsultationModal({
       {step === 'payment' && (
         <div className="relative w-full max-w-[780px] bg-white rounded-[20px] shadow-2xl overflow-hidden max-h-[94vh] flex flex-col">
           {/* Blue Wave Header with paymentbg.png */}
-          <div className="relative bg-[linear-gradient(90deg,#0061CD_0%,#47B8F7_100%)] px-5 sm:px-7 pt-5 pb-10 text-white shrink-0 overflow-hidden">
+          <div className="relative bg-[linear-gradient(90deg,#0061CD_0%,#47B8F7_100%)] px-5 sm:px-7 pt-4 pb-8 text-white shrink-0 overflow-hidden">
             <img
               src="/video-consult-assets/paymentbg.png"
               alt=""
@@ -236,7 +236,7 @@ export default function VideoConsultationModal({
             {/* Bottom White Wave */}
             <svg
               viewBox="0 0 1440 90"
-              className="absolute bottom-0 left-0 w-full h-6 sm:h-8 pointer-events-none"
+              className="absolute bottom-0 left-0 w-full h-5 sm:h-6 pointer-events-none"
               preserveAspectRatio="none"
             >
               <path
@@ -247,12 +247,12 @@ export default function VideoConsultationModal({
           </div>
 
           {/* Payment Body */}
-          <div className="p-5 sm:p-8 overflow-y-auto">
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+          <div className="p-4 sm:px-7 sm:py-5 overflow-y-auto no-scrollbar">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
               {/* Left Column: Doctor Card + Consultation Summary */}
-              <div className="md:col-span-6 space-y-5">
+              <div className="md:col-span-6 space-y-4">
                 {/* Doctor Card */}
-                <div className="rounded-[16px] border border-[#DCE6F2] p-4 flex items-start justify-between gap-3 bg-white">
+                <div className="rounded-[16px] border border-[#DCE6F2] p-3.5 flex items-start justify-between gap-3 bg-white">
                   <div className="flex items-start gap-3.5 min-w-0">
                     <div className="w-12 h-12 rounded-full bg-[#4AAFF5] text-white font-bold text-[15px] flex items-center justify-center shrink-0">
                       {getInitials(doctor.name)}
@@ -312,19 +312,19 @@ export default function VideoConsultationModal({
                     </div>
                   </div>
 
-                  <p className="mt-4 pt-3 border-t border-slate-100 text-[12px] text-[#64748B]">
+                  <p className="mt-3 pt-2.5 border-t border-slate-100 text-[12px] text-[#64748B]">
                     Nothing is charged until you confirm.
                   </p>
                 </div>
               </div>
 
               {/* Right Column: Payment Summary Card */}
-              <div className="md:col-span-6 rounded-[16px] border border-[#DCE6F2] p-5 bg-white">
-                <h3 className="text-[17px] font-bold text-[#0F172A]">
+              <div className="md:col-span-6 rounded-[16px] border border-[#DCE6F2] p-4 sm:p-5 bg-white">
+                <h3 className="text-[16px] font-bold text-[#0F172A]">
                   Payment summary
                 </h3>
 
-                <div className="mt-4 space-y-2.5 text-[13px]">
+                <div className="mt-3 space-y-2 text-[13px]">
                   <div className="flex items-center justify-between">
                     <span className="text-[#64748B]">Consultation fee</span>
                     <span className="font-bold text-[#0F172A]">{doctor.fee}</span>
@@ -335,21 +335,21 @@ export default function VideoConsultationModal({
                   </div>
                 </div>
 
-                <div className="mt-4 pt-3.5 border-t border-slate-200 flex items-center justify-between">
-                  <span className="text-[15px] font-bold text-[#0F172A]">
+                <div className="mt-3 pt-3 border-t border-slate-200 flex items-center justify-between">
+                  <span className="text-[14.5px] font-bold text-[#0F172A]">
                     Total to pay
                   </span>
-                  <span className="text-[22px] font-bold text-[#0F172A]">
+                  <span className="text-[20px] font-bold text-[#0F172A]">
                     {doctor.fee}
                   </span>
                 </div>
 
-                <div className="mt-4 rounded-[12px] bg-[#F1F5FC] p-3.5 text-[12px] text-[#475569] leading-relaxed">
+                <div className="mt-3 rounded-[12px] bg-[#F1F5FC] p-3 text-[11.5px] text-[#475569] leading-relaxed">
                   Doctor connects within about 60 seconds of payment. Cancellation and refunds
                   follow our policy.
                 </div>
 
-                <label className="mt-4 flex items-start gap-2.5 cursor-pointer select-none">
+                <label className="mt-3 flex items-start gap-2.5 cursor-pointer select-none">
                   <input
                     type="checkbox"
                     checked={agreedTerms}
@@ -374,13 +374,13 @@ export default function VideoConsultationModal({
                   type="button"
                   disabled={!agreedTerms}
                   onClick={() => setStep('connecting')}
-                  className="mt-4 w-full py-2.5 px-5 rounded-full bg-[linear-gradient(90deg,#0061CD_0%,#34A4F6_100%)] text-white text-[13.5px] font-semibold shadow-[0_6px_16px_rgba(14,133,242,0.3)] hover:brightness-105 active:scale-[0.99] transition-all disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
+                  className="mt-3 w-full py-2.5 px-5 rounded-full bg-[linear-gradient(90deg,#0061CD_0%,#34A4F6_100%)] text-white text-[13px] font-semibold shadow-[0_6px_16px_rgba(14,133,242,0.3)] hover:brightness-105 active:scale-[0.99] transition-all disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
                 >
                   <span>Pay {doctor.fee} securely</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
 
-                <p className="mt-3 text-[11.5px] text-[#64748B] leading-relaxed">
+                <p className="mt-2.5 text-[11px] text-[#64748B] leading-relaxed">
                   Payments are processed by Razorpay. You&apos;ll see their secure payment window
                   next.
                 </p>
@@ -388,7 +388,7 @@ export default function VideoConsultationModal({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="mt-2.5 inline-flex items-center gap-1 text-[12px] font-semibold text-[#0B7CE6] hover:underline"
+                  className="mt-2 inline-flex items-center gap-1 text-[12px] font-semibold text-[#0B7CE6] hover:underline"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   <span>Go back</span>
@@ -438,7 +438,7 @@ export default function VideoConsultationModal({
             {/* Bottom White Wave */}
             <svg
               viewBox="0 0 1440 90"
-              className="absolute bottom-0 left-0 w-full h-6 sm:h-8 pointer-events-none"
+              className="absolute bottom-0 left-0 w-full h-5 sm:h-6 pointer-events-none"
               preserveAspectRatio="none"
             >
               <path
@@ -854,7 +854,7 @@ export default function VideoConsultationModal({
             {/* Bottom White Wave */}
             <svg
               viewBox="0 0 1440 90"
-              className="absolute bottom-0 left-0 w-full h-6 sm:h-8 pointer-events-none"
+              className="absolute bottom-0 left-0 w-full h-5 sm:h-6 pointer-events-none"
               preserveAspectRatio="none"
             >
               <path

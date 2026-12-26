@@ -27,7 +27,7 @@ const VIDEO_STEPS = [
  */
 export default function ConsultHowItWorks() {
   return (
-    <section className="relative overflow-hidden bg-[#D7EBFC] pt-12 pb-16 sm:pt-14 sm:pb-20 font-inter">
+    <section className="relative overflow-hidden bg-[#D7EBFC] pt-9 pb-14 sm:pt-11 sm:pb-16 font-inter">
       <img
         src="/video-consult-assets/How It Works (1).png"
         alt=""
@@ -35,7 +35,7 @@ export default function ConsultHowItWorks() {
       />
 
       <div className="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-2xl mx-auto mb-9 sm:mb-11">
+        <div className="text-center max-w-2xl mx-auto mb-7 sm:mb-9">
           <span className="block text-[11px] sm:text-[12px] font-bold uppercase tracking-[0.08em] text-white/90">
             HOW IT WORKS
           </span>

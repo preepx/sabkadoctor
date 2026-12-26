@@ -40,9 +40,9 @@ const GUARANTEES = [
  */
 export default function GuaranteeSection() {
   return (
-    <section className="bg-white py-10 sm:py-14 font-inter">
+    <section className="bg-white py-5 sm:py-7 font-inter">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-white rounded-[24px] border border-[#E2ECF5] p-6 sm:p-10 lg:p-12">
+        <div className="bg-white rounded-[24px] border border-[#E2ECF5] p-5 sm:p-8 lg:p-9">
           <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
             <span className="block text-[11px] font-bold uppercase tracking-[0.06em] text-[#1D5FD6]">
               OUR GUARANTEE TO YOU

@@ -63,6 +63,18 @@ export const authApi = {
       defaultError: 'Google authentication failed.',
     });
   },
+  initAppleOAuth() {
+    return apiRequest('/api/auth/oauth/apple/init', {
+      defaultError: 'Failed to initialize Apple Sign-In.',
+    });
+  },
+  appleLogin({ code, idToken, state, user }) {
+    return apiRequest('/api/auth/oauth/apple', {
+      method: 'POST',
+      body: { code, idToken, state, user },
+      defaultError: 'Apple authentication failed.',
+    });
+  },
   getMe() {
     return apiRequest('/api/auth/me', {
       auth: true,

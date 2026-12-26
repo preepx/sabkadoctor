@@ -33,11 +33,11 @@ export default function SpecialtiesDropdown({
       aria-label="Explore All Medical Specialties & Departments"
     >
       <div
-        className="w-full max-w-[820px] mx-4 bg-white rounded-[20px] shadow-[0_24px_60px_rgba(10,29,55,0.22)] overflow-hidden"
+        className="w-full max-w-[820px] mx-4 max-h-[calc(100vh-88px)] bg-white rounded-[20px] shadow-[0_24px_60px_rgba(10,29,55,0.22)] overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Blue Gradient Header */}
-        <div className="bg-gradient-to-r from-[#005CE6] via-[#0B7CE6] to-[#4DB8FF] px-6 sm:px-7 py-5 flex items-center justify-between gap-4 relative overflow-hidden">
+        <div className="bg-gradient-to-r from-[#005CE6] via-[#0B7CE6] to-[#4DB8FF] px-5 sm:px-6 py-3.5 sm:py-4 flex items-center justify-between gap-4 relative overflow-hidden shrink-0">
           {/* Decorative translucent circle */}
           <div className="hidden sm:block absolute -right-6 -top-8 w-40 h-40 rounded-full bg-white/15 pointer-events-none" />
 
@@ -67,7 +67,7 @@ export default function SpecialtiesDropdown({
               type="button"
               onClick={onClose}
               aria-label="Close specialties popup"
-              className="p-1.5 rounded-full text-slate-900/75 hover:text-slate-900 hover:bg-white/25 transition-colors"
+              className="p-1.5 rounded-full bg-white/25 text-slate-900/80 hover:bg-slate-900/20 hover:text-slate-950 transition-colors"
             >
               <X className="w-4 h-4 stroke-[2.2]" />
             </button>
@@ -75,8 +75,8 @@ export default function SpecialtiesDropdown({
         </div>
 
         {/* 12 Specialties 3-Column Grid */}
-        <div className="p-5 sm:p-6 bg-white max-h-[65vh] overflow-y-auto">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+        <div className="p-4 sm:p-5 bg-white flex-1 min-h-0 overflow-y-auto no-scrollbar">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
             {SPECIALTY_DEPARTMENTS.map((spec) => (
               <SpecialtyTile
                 key={spec.id}
@@ -91,7 +91,7 @@ export default function SpecialtiesDropdown({
         </div>
 
         {/* Bottom Footer Strip */}
-        <div className="bg-[#F8FAFC] border-t border-[#E2ECF5] px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div className="bg-[#F8FAFC] border-t border-[#E2ECF5] px-5 sm:px-6 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-3 shrink-0">
           <button
             type="button"
             onClick={onViewAll}

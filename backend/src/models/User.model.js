@@ -36,12 +36,20 @@ const userSchema = new mongoose.Schema(
     },
     authProviders: {
       type: [String],
-      enum: ['local', 'google'],
+      enum: ['local', 'google', 'apple'],
       default: ['local'],
     },
     googleId: {
       type: String,
       default: undefined,
+    },
+    appleId: {
+      type: String,
+      default: undefined,
+    },
+    isPrivateRelayEmail: {
+      type: Boolean,
+      default: false,
     },
     profilePicture: {
       type: String,
@@ -62,6 +70,14 @@ userSchema.index(
   {
     unique: true,
     partialFilterExpression: { googleId: { $type: 'string' } },
+  }
+);
+
+userSchema.index(
+  { appleId: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { appleId: { $type: 'string' } },
   }
 );
 
@@ -86,6 +102,7 @@ userSchema.methods.toSafeObject = function toSafeObject() {
     phone: this.mobileNumber || '',
     profilePicture: this.profilePicture || '',
     authProviders: this.authProviders || ['local'],
+    isPrivateRelayEmail: Boolean(this.isPrivateRelayEmail),
     isEmailVerified: this.isEmailVerified,
     createdAt: this.createdAt,
   };
