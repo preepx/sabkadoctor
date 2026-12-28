@@ -4,6 +4,7 @@ import {
   healthSpecialties, 
   doctorsList 
 } from '../data/doctorsData';
+import CustomSelect from './common/CustomSelect';
 import { 
   Calendar as CalendarIcon, 
   MapPin, 
@@ -197,17 +198,15 @@ export default function BookingWizard({ preSelectedDoctorId = null, initialSpeci
                   <Stethoscope className="w-4 h-4 text-[#0D6DFD]" />
                   <span>Select Health Concern / Specialty</span>
                 </label>
-                <select
+                <CustomSelect
                   value={selectedSpecialty}
-                  onChange={(e) => setSelectedSpecialty(e.target.value)}
-                  className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0D6DFD]"
-                >
-                  {healthSpecialties.map(sp => (
-                    <option key={sp.id} value={sp.id}>
-                      {sp.name}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setSelectedSpecialty}
+                  options={healthSpecialties.map((sp) => ({
+                    value: sp.id,
+                    label: sp.name,
+                  }))}
+                  triggerClassName="px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0D6DFD]"
+                />
                 <span className="text-[11px] text-slate-500 mt-1 block">
                   {healthSpecialties.find(s => s.id === selectedSpecialty)?.symptomSummary}
                 </span>
@@ -219,17 +218,15 @@ export default function BookingWizard({ preSelectedDoctorId = null, initialSpeci
                   <MapPin className="w-4 h-4 text-[#0D6DFD]" />
                   <span>Select Clinic Location / City</span>
                 </label>
-                <select
+                <CustomSelect
                   value={selectedLocation}
-                  onChange={(e) => setSelectedLocation(e.target.value)}
-                  className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0D6DFD]"
-                >
-                  {locations.map(loc => (
-                    <option key={loc.id} value={loc.id}>
-                      {loc.name}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setSelectedLocation}
+                  options={locations.map((loc) => ({
+                    value: loc.id,
+                    label: loc.name,
+                  }))}
+                  triggerClassName="px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0D6DFD]"
+                />
                 <span className="text-[11px] text-slate-500 mt-1 block">
                   Showing specialists practicing in this area
                 </span>
@@ -654,15 +651,12 @@ export default function BookingWizard({ preSelectedDoctorId = null, initialSpeci
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                     Gender
                   </label>
-                  <select
+                  <CustomSelect
                     value={patientData.gender}
-                    onChange={(e) => setPatientData({ ...patientData, gender: e.target.value })}
-                    className="w-full px-3 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#0D6DFD]"
-                  >
-                    <option value="Male">Male</option>
-                    <option value="Female">Female</option>
-                    <option value="Other">Other</option>
-                  </select>
+                    onChange={(val) => setPatientData({ ...patientData, gender: val })}
+                    options={['Male', 'Female', 'Other']}
+                    triggerClassName="px-3 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#0D6DFD]"
+                  />
                 </div>
               </div>
             </div>

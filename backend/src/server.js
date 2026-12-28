@@ -17,6 +17,15 @@ async function bootstrap() {
 
     process.on('SIGINT', () => shutdown('SIGINT'));
     process.on('SIGTERM', () => shutdown('SIGTERM'));
+
+    process.on('unhandledRejection', (reason) => {
+      console.error('[Unhandled Rejection]', reason);
+    });
+
+    process.on('uncaughtException', (error) => {
+      console.error('[Uncaught Exception]', error);
+      server.close(() => process.exit(1));
+    });
   } catch (error) {
     console.error('[Server] Startup failed:', error.message);
     process.exit(1);

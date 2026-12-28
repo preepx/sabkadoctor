@@ -125,6 +125,7 @@ export default function ProfilePage({ user, onUserUpdate, onLogout, onJoinVideoR
   const [isEditing, setIsEditing] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
   const [saveError, setSaveError] = useState('');
+  const [profileLoadError, setProfileLoadError] = useState('');
   const [selectedBooking, setSelectedBooking] = useState(null);
 
   useEffect(() => {
@@ -149,7 +150,10 @@ export default function ProfilePage({ user, onUserUpdate, onLogout, onJoinVideoR
           onUserUpdate && onUserUpdate(dbUser);
         }
       })
-      .catch(() => {});
+      .catch((err) => {
+        if (cancelled) return;
+        setProfileLoadError(err?.message || 'Could not sync latest profile from server.');
+      });
 
     return () => {
       cancelled = true;
@@ -202,6 +206,21 @@ export default function ProfilePage({ user, onUserUpdate, onLogout, onJoinVideoR
         {/* Main Content */}
         <main className="flex-1 min-w-0 lg:h-full lg:overflow-y-auto no-scrollbar px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-7 xl:px-10">
           <div className="max-w-[1060px]">
+            {profileLoadError && (
+              <div
+                role="alert"
+                className="mb-4 px-4 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-[12.5px] font-medium flex items-center justify-between gap-3"
+              >
+                <span>{profileLoadError}</span>
+                <button
+                  type="button"
+                  onClick={() => setProfileLoadError('')}
+                  className="text-rose-500 hover:text-rose-800 font-bold text-xs shrink-0"
+                >
+                  Dismiss
+                </button>
+              </div>
+            )}
             {/* ==================== TAB 1: PROFILE DETAILS (DEFAULT OR EDIT MODE) ==================== */}
             {activeTab === 'profile' && (
               isEditing ? (

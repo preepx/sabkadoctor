@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { Pencil } from 'lucide-react';
 import { getUserInitials } from './ProfileBannerCard';
+import CustomSelect from '../common/CustomSelect';
 
 export default function ProfileEditView({
   profile,
@@ -212,17 +213,14 @@ export default function ProfileEditView({
               <label className="block text-[11px] font-bold uppercase tracking-[0.04em] text-[#475569] mb-1.5">
                 GENDER
               </label>
-              <select
+              <CustomSelect
                 value={formData.gender}
-                onChange={(e) =>
-                  setFormData((prev) => ({ ...prev, gender: e.target.value }))
+                onChange={(val) =>
+                  setFormData((prev) => ({ ...prev, gender: val }))
                 }
-                className="w-full px-3.5 py-2.5 rounded-[10px] bg-white border-[1.5px] border-[#0B7CE6] text-[13.5px] text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-blue-100 transition-all"
-              >
-                <option value="Male">Male</option>
-                <option value="Female">Female</option>
-                <option value="Other">Other</option>
-              </select>
+                options={['Male', 'Female', 'Other']}
+                triggerClassName="px-3.5 py-2.5 rounded-[10px] bg-white border-[1.5px] border-[#0B7CE6] text-[13.5px] text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-blue-100"
+              />
             </div>
           </div>
 

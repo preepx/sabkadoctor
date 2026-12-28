@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import {
   X,
   Check,
@@ -42,6 +42,7 @@ export default function BookClinicSlotModal({
   const [step, setStep] = useState('slot'); // 'slot' | 'payment' | 'confirmed'
   const [agreedTerms, setAgreedTerms] = useState(true);
   const [bookingToken, setBookingToken] = useState('');
+  const dateInputRef = useRef(null);
 
   const upcomingSixDays = useMemo(() => {
     const list = [];
@@ -200,19 +201,37 @@ export default function BookClinicSlotModal({
                     <h3 className="text-[14.5px] font-bold text-[#0F172A]">
                       Select date
                     </h3>
-                    <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F1F5FC] hover:bg-[#E2ECFA] text-[#0B7CE6] text-[11px] font-semibold cursor-pointer transition-colors">
-                      <Calendar className="w-3 h-3" />
-                      <span>Calendar</span>
+                    <div className="relative inline-flex">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const input = dateInputRef.current;
+                          if (!input) return;
+                          if (typeof input.showPicker === 'function') {
+                            input.showPicker();
+                          } else {
+                            input.focus();
+                            input.click();
+                          }
+                        }}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F1F5FC] hover:bg-[#E2ECFA] text-[#0B7CE6] text-[11px] font-semibold cursor-pointer transition-colors"
+                      >
+                        <Calendar className="w-3 h-3" />
+                        <span>Calendar</span>
+                      </button>
                       <input
+                        ref={dateInputRef}
                         type="date"
                         min={formatIsoDate(new Date())}
                         value={selectedDate}
                         onChange={(e) => {
                           if (e.target.value) setSelectedDate(e.target.value);
                         }}
-                        className="sr-only"
+                        tabIndex={-1}
+                        aria-hidden="true"
+                        className="absolute left-0 top-full w-0 h-0 opacity-0 pointer-events-none"
                       />
-                    </label>
+                    </div>
                   </div>
                   <span className="text-[12px] text-[#64748B]">
                     Mon to Sat clinic hours

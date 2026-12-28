@@ -1,6 +1,7 @@
 import React from 'react';
-import { ChevronDown, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { healthSpecialties, locations } from '../../data/doctorsData';
+import CustomSelect from '../common/CustomSelect';
 
 /**
  * Floating filter card for Specialty, Clinic Location, and Doctor/Symptom Search.
@@ -22,9 +23,9 @@ export default function DoctorFilterCard({
 
   return (
     <div className="max-w-[980px] mx-auto px-4 sm:px-6 -mt-9 sm:-mt-11 relative z-20 font-inter">
-      <div className="bg-white rounded-[20px] shadow-[0_18px_45px_rgba(15,23,42,0.08)] border border-[#E2ECF5] overflow-hidden">
+      <div className="bg-white rounded-[20px] shadow-[0_18px_45px_rgba(15,23,42,0.08)] border border-[#E2ECF5]">
         {/* Top Blue Gradient Header */}
-        <div className="bg-gradient-to-r from-[#005CE6] via-[#0B7CE6] to-[#4DB8FF] px-5 sm:px-7 py-4 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative overflow-hidden">
+        <div className="bg-gradient-to-r from-[#005CE6] via-[#0B7CE6] to-[#4DB8FF] rounded-t-[20px] px-5 sm:px-7 py-4 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative overflow-hidden">
           <div className="hidden sm:block absolute -right-8 -top-8 w-40 h-40 rounded-full bg-white/15 pointer-events-none" />
 
           <div className="relative z-10 flex items-start gap-3">
@@ -54,10 +55,12 @@ export default function DoctorFilterCard({
         </div>
 
         {/* Filter Controls */}
-        <div className="p-5 sm:p-6 bg-white relative overflow-hidden">
-          <div className="hidden sm:block absolute -bottom-10 -right-8 w-36 h-36 rounded-full bg-[#D8EBFA]/60 pointer-events-none" />
+        <div className="p-5 sm:p-6 bg-white rounded-b-[20px] relative">
+          <div className="hidden sm:block absolute inset-0 rounded-b-[20px] overflow-hidden pointer-events-none">
+            <div className="absolute -bottom-10 -right-8 w-36 h-36 rounded-full bg-[#D8EBFA]/60" />
+          </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 relative z-10">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 relative z-20">
             {/* Specialty Select */}
             <div>
               <label
@@ -69,21 +72,16 @@ export default function DoctorFilterCard({
                 </span>
                 <span>HEALTH SPECIALTY / CONCERN</span>
               </label>
-              <div className="relative">
-                <select
-                  id="filter-specialty"
-                  value={selectedSpecialty}
-                  onChange={(e) => onSpecialtyChange(e.target.value)}
-                  className="w-full bg-white border border-[#CBD5E1] rounded-full pl-4 pr-9 py-2.5 text-[13px] font-medium text-[#0A1D37] appearance-none focus:outline-none focus:border-[#0B7CE6] focus:ring-2 focus:ring-[#0B7CE6]/15 cursor-pointer"
-                >
-                  {healthSpecialties.map((spec) => (
-                    <option key={spec.id} value={spec.id}>
-                      {spec.name}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown className="w-4 h-4 text-[#475569] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              </div>
+              <CustomSelect
+                id="filter-specialty"
+                value={selectedSpecialty}
+                onChange={onSpecialtyChange}
+                options={healthSpecialties.map((spec) => ({
+                  value: spec.id,
+                  label: spec.name,
+                }))}
+                triggerClassName="bg-white border border-[#CBD5E1] hover:border-[#34A8FF] rounded-full px-4 py-2.5 text-[13px] font-medium text-[#0A1D37] focus:outline-none focus:border-[#0B7CE6] focus:ring-2 focus:ring-[#0B7CE6]/15"
+              />
             </div>
 
             {/* Location Select */}
@@ -97,21 +95,16 @@ export default function DoctorFilterCard({
                 </span>
                 <span>CLINIC LOCATION / CITY</span>
               </label>
-              <div className="relative">
-                <select
-                  id="filter-location"
-                  value={selectedLocation}
-                  onChange={(e) => onLocationChange(e.target.value)}
-                  className="w-full bg-white border border-[#CBD5E1] rounded-full pl-4 pr-9 py-2.5 text-[13px] font-medium text-[#0A1D37] appearance-none focus:outline-none focus:border-[#0B7CE6] focus:ring-2 focus:ring-[#0B7CE6]/15 cursor-pointer"
-                >
-                  {locations.map((loc) => (
-                    <option key={loc.id} value={loc.id}>
-                      {loc.name}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown className="w-4 h-4 text-[#475569] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              </div>
+              <CustomSelect
+                id="filter-location"
+                value={selectedLocation}
+                onChange={onLocationChange}
+                options={locations.map((loc) => ({
+                  value: loc.id,
+                  label: loc.name,
+                }))}
+                triggerClassName="bg-white border border-[#CBD5E1] hover:border-[#34A8FF] rounded-full px-4 py-2.5 text-[13px] font-medium text-[#0A1D37] focus:outline-none focus:border-[#0B7CE6] focus:ring-2 focus:ring-[#0B7CE6]/15"
+              />
             </div>
 
             {/* Search Input */}

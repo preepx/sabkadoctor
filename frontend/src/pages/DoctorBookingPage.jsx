@@ -6,6 +6,7 @@ import FindDoctorHero from '../components/find-doctor/FindDoctorHero';
 import DoctorFilterCard from '../components/find-doctor/DoctorFilterCard';
 import FindDoctorCard from '../components/find-doctor/FindDoctorCard';
 import BookClinicSlotModal from '../components/find-doctor/BookClinicSlotModal';
+import CustomSelect from '../components/common/CustomSelect';
 import {
   Calendar as CalendarIcon,
   MapPin,
@@ -572,15 +573,12 @@ export default function DoctorBookingPage({
                         onChange={(e) => setPatientData({ ...patientData, age: e.target.value })}
                         className="w-full px-3 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#0D6DFD]"
                       />
-                      <select
+                      <CustomSelect
                         value={patientData.gender}
-                        onChange={(e) => setPatientData({ ...patientData, gender: e.target.value })}
-                        className="w-full px-3 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#0D6DFD]"
-                      >
-                        <option value="Male">Male</option>
-                        <option value="Female">Female</option>
-                        <option value="Other">Other</option>
-                      </select>
+                        onChange={(val) => setPatientData({ ...patientData, gender: val })}
+                        options={['Male', 'Female', 'Other']}
+                        triggerClassName="px-3 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#0D6DFD]"
+                      />
                     </div>
                   </div>
 

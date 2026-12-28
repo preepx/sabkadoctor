@@ -34,6 +34,16 @@ export async function apiRequest(
 
   const data = await response.json().catch(() => null);
   if (!response.ok || data?.success === false) {
+    if (response.status === 401 && auth) {
+      localStorage.removeItem('meditics_token');
+      localStorage.removeItem('meditics_user');
+    }
+    if (response.status === 413) {
+      throw new Error(data?.message || 'Uploaded file is too large. Please choose a smaller image.');
+    }
+    if (response.status === 429) {
+      throw new Error(data?.message || 'Too many requests. Please wait a moment and try again.');
+    }
     if (!data && response.status >= 500) {
       throw new Error('Backend server is not reachable. Please make sure the backend is running.');
     }

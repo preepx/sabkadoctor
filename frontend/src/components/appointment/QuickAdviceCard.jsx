@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { ArrowRight, Plus, ChevronDown } from 'lucide-react';
+import { ArrowRight, Plus } from 'lucide-react';
+import CustomSelect from '../common/CustomSelect';
 
 const SPECIALTY_OPTIONS = [
   'General Physician & Internal Medicine',
@@ -85,21 +86,13 @@ export default function QuickAdviceCard({ onSubmit }) {
             >
               HEALTH SPECIALTY
             </label>
-            <div className="relative">
-              <select
-                id="advice-specialty"
-                value={specialty}
-                onChange={(e) => setSpecialty(e.target.value)}
-                className="w-full bg-[#F4F7FB] border border-[#E2ECF5] rounded-[10px] pl-3.5 pr-9 py-2.5 text-[13px] font-medium text-[#0A1D37] appearance-none focus:outline-none focus:border-[#2856DD] focus:ring-2 focus:ring-[#2856DD]/15 cursor-pointer"
-              >
-                {SPECIALTY_OPTIONS.map((opt) => (
-                  <option key={opt} value={opt}>
-                    {opt}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown className="w-4 h-4 text-[#64748B] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            </div>
+            <CustomSelect
+              id="advice-specialty"
+              value={specialty}
+              onChange={setSpecialty}
+              options={SPECIALTY_OPTIONS}
+              triggerClassName="bg-[#F4F7FB] border border-[#E2ECF5] hover:border-[#2856DD]/40 rounded-[10px] px-3.5 py-2.5 text-[13px] font-medium text-[#0A1D37] focus:outline-none focus:border-[#2856DD] focus:ring-2 focus:ring-[#2856DD]/15"
+            />
           </div>
         </div>
 

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { X } from 'lucide-react';
+import CustomSelect from '../common/CustomSelect';
 
 export default function EditProfileModal({ isOpen, profile, onClose, onSave }) {
   const [formData, setFormData] = useState(profile);
@@ -78,15 +79,12 @@ export default function EditProfileModal({ isOpen, profile, onClose, onSave }) {
               <label className="block text-[12.5px] font-semibold text-[#334155] mb-1">
                 Gender
               </label>
-              <select
+              <CustomSelect
                 value={formData.gender}
-                onChange={(e) => setFormData((prev) => ({ ...prev, gender: e.target.value }))}
-                className="w-full px-3.5 py-2.5 rounded-[10px] border border-slate-200 text-[13.5px] text-[#0F172A] bg-white focus:outline-none focus:border-[#0B7CE6] focus:ring-2 focus:ring-blue-100"
-              >
-                <option value="Male">Male</option>
-                <option value="Female">Female</option>
-                <option value="Other">Other</option>
-              </select>
+                onChange={(val) => setFormData((prev) => ({ ...prev, gender: val }))}
+                options={['Male', 'Female', 'Other']}
+                triggerClassName="px-3.5 py-2.5 rounded-[10px] border border-slate-200 text-[13.5px] text-[#0F172A] bg-white focus:outline-none focus:border-[#0B7CE6] focus:ring-2 focus:ring-blue-100"
+              />
             </div>
           </div>
 
