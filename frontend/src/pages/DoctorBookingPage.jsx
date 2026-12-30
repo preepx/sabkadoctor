@@ -6,6 +6,7 @@ import FindDoctorHero from '../components/find-doctor/FindDoctorHero';
 import DoctorFilterCard from '../components/find-doctor/DoctorFilterCard';
 import FindDoctorCard from '../components/find-doctor/FindDoctorCard';
 import BookClinicSlotModal from '../components/find-doctor/BookClinicSlotModal';
+import { MobileFindDoctorsView } from '../mobile';
 import CustomSelect from '../components/common/CustomSelect';
 import {
   Calendar as CalendarIcon,
@@ -174,6 +175,22 @@ export default function DoctorBookingPage({
 
   return (
     <div className="bg-[#EAF3FC] min-h-screen font-inter">
+      {/* Dedicated Mobile Find Doctors View (< md) */}
+      {step === 'doctor-list' && (
+        <MobileFindDoctorsView
+          doctors={filteredDoctors}
+          selectedSpecialty={selectedSpecialty}
+          onSelectSpecialty={setSelectedSpecialty}
+          searchQuery={searchDoctorName}
+          onSearchChange={setSearchDoctorName}
+          onResetFilters={clearAllFilters}
+          onBookSlot={(pickedDoc) => setSlotModalDoctor(pickedDoc)}
+          onVideoConsult={onVideoConsult}
+        />
+      )}
+
+      {/* Desktop & Tablet View (md+) */}
+      <div className={step === 'doctor-list' ? 'hidden md:block' : ''}>
       {/* Hero Banner */}
       <FindDoctorHero
         onBackToHome={onBackToHome}
@@ -743,6 +760,7 @@ export default function DoctorBookingPage({
           </div>
         )}
 
+      </div>
       </div>
 
       <BookClinicSlotModal

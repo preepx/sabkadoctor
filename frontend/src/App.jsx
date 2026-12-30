@@ -19,13 +19,12 @@ import VideoConsultPage from './pages/VideoConsultPage';
 import TermsOfServicePage from './pages/TermsOfServicePage';
 import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
 import ProfilePage from './pages/ProfilePage';
+import { MobileHomeView, MobileBottomNav } from './mobile';
 import {
   ArrowUp,
-  Home,
-  UserCheck,
-  Video,
-  CalendarCheck,
-  Stethoscope
+  CheckCircle2,
+  AlertCircle,
+  X
 } from 'lucide-react';
 
 export default function App() {
@@ -236,52 +235,63 @@ export default function App() {
             path="/"
             element={
               <>
-                {/* Hero Banner Section */}
-                <HeroBanner
-                  onBookClick={handleOpenBookingPage}
-                  onQuickSearch={handleQuickSearch}
-                />
-
-                {/* Start a Video Consult / Clinic Visit Quick Action Card */}
-                <QuickConsultSection
-                  onStartVideoConsult={handleOpenVideoConsult}
-                  onFindClinicDoctors={handleQuickSearch}
-                />
-
-                {/* Practo-Style Online Doctor Consult by Health Concern Strip */}
-                <OnlineConsultStrip
+                {/* Dedicated Mobile-Only Home Experience (< md) */}
+                <MobileHomeView
+                  onOpenBookingPage={handleOpenBookingPage}
                   onOpenVideoConsult={handleOpenVideoConsult}
-                  onSelectSpecialty={(specId) =>
-                    handleQuickSearch({ specialty: specId, location: 'all' })
-                  }
+                  onQuickSearch={handleQuickSearch}
+                  onViewMyBookings={handleOpenMyBookings}
                 />
 
-                {/* Ticker / Specialty Marquee */}
-                <Ticker />
+                {/* Desktop & Tablet Home Sections (md+) */}
+                <div className="hidden md:block">
+                  {/* Hero Banner Section */}
+                  <HeroBanner
+                    onBookClick={handleOpenBookingPage}
+                    onQuickSearch={handleQuickSearch}
+                  />
 
-                {/* About Us Section */}
-                <AboutSection />
+                  {/* Start a Video Consult / Clinic Visit Quick Action Card */}
+                  <QuickConsultSection
+                    onStartVideoConsult={handleOpenVideoConsult}
+                    onFindClinicDoctors={handleQuickSearch}
+                  />
 
-                {/* How It Works Section (replaces Digital Healthcare Services) */}
-                <HowItWorksSection />
+                  {/* Practo-Style Online Doctor Consult by Health Concern Strip */}
+                  <OnlineConsultStrip
+                    onOpenVideoConsult={handleOpenVideoConsult}
+                    onSelectSpecialty={(specId) =>
+                      handleQuickSearch({ specialty: specId, location: 'all' })
+                    }
+                  />
 
-                {/* Doctors Care Team Section with direct Book Slot action */}
-                <TeamSection
-                  onSelectDoctor={handleSelectDoctor}
-                  onViewAllDoctors={handleOpenBookingPage}
-                />
+                  {/* Ticker / Specialty Marquee */}
+                  <Ticker />
 
-                {/* Preventive Health Packages & Quick Consultation Section */}
-                <AppointmentSection onBookAppointment={handleOpenBookingPage} />
+                  {/* About Us Section */}
+                  <AboutSection />
 
-                {/* Need Help Now — Emergency Care & Clinic Hours */}
-                <EmergencyCareSection onBookClinicVisit={handleOpenBookingPage} />
+                  {/* How It Works Section (replaces Digital Healthcare Services) */}
+                  <HowItWorksSection />
 
-                {/* Patient Feedback / Testimonials */}
-                <FeedbackSection />
+                  {/* Doctors Care Team Section with direct Book Slot action */}
+                  <TeamSection
+                    onSelectDoctor={handleSelectDoctor}
+                    onViewAllDoctors={handleOpenBookingPage}
+                  />
 
-                {/* FAQ — Common Questions */}
-                <FaqSection />
+                  {/* Preventive Health Packages & Quick Consultation Section */}
+                  <AppointmentSection onBookAppointment={handleOpenBookingPage} />
+
+                  {/* Need Help Now — Emergency Care & Clinic Hours */}
+                  <EmergencyCareSection onBookClinicVisit={handleOpenBookingPage} />
+
+                  {/* Patient Feedback / Testimonials */}
+                  <FeedbackSection />
+
+                  {/* FAQ — Common Questions */}
+                  <FaqSection />
+                </div>
               </>
             }
           />
@@ -289,71 +299,30 @@ export default function App() {
         </Routes>
       </main>
 
-      {/* Footer Section */}
+      {/* Footer Section (hidden on mobile homepage & doctors page to match mobile app layout) */}
       {currentPage !== 'profile' && (
-        <Footer onTermsClick={handleOpenTerms} onPrivacyClick={handleOpenPrivacy} />
+        <div
+          className={
+            currentPage === 'home' ||
+            currentPage === 'book-appointment' ||
+            currentPage === 'video-consult'
+              ? 'hidden md:block'
+              : ''
+          }
+        >
+          <Footer onTermsClick={handleOpenTerms} onPrivacyClick={handleOpenPrivacy} />
+        </div>
       )}
 
-      {/* ================= PRACTO-STYLE MOBILE BOTTOM NAVIGATION BAR ================= */}
-      <nav
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-3px_12px_rgba(0,0,0,0.08)] px-2 py-1.5 flex items-center justify-around font-sans"
-        aria-label="Mobile Navigation"
-      >
-        {/* 1. Home */}
-        <button
-          type="button"
-          onClick={handleBackToHome}
-          className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition-all ${currentPage === 'home'
-              ? 'text-[#14BEF0] font-bold scale-105'
-              : 'text-slate-500 hover:text-slate-800'
-            }`}
-        >
-          <Home className="w-5 h-5 mb-0.5" />
-          <span className="text-[10px] tracking-tight">Home</span>
-        </button>
-
-        {/* 2. Find Doctors */}
-        <button
-          type="button"
-          onClick={handleOpenBookingPage}
-          className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition-all ${currentPage === 'book-appointment'
-              ? 'text-[#14BEF0] font-bold scale-105'
-              : 'text-slate-500 hover:text-slate-800'
-            }`}
-        >
-          <Stethoscope className="w-5 h-5 mb-0.5" />
-          <span className="text-[10px] tracking-tight">Doctors</span>
-        </button>
-
-        {/* 3. Video Consult (Prominent Center Action) */}
-        <button
-          type="button"
-          onClick={() => handleOpenVideoConsult('all')}
-          className={`relative flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-all ${currentPage === 'video-consult'
-              ? 'text-[#14BEF0] font-bold scale-105'
-              : 'text-slate-600 hover:text-slate-900'
-            }`}
-        >
-          <span className="absolute -top-1.5 right-1 px-1.5 py-0.2 bg-emerald-500 text-white text-[8px] font-black rounded-full shadow-sm animate-pulse">
-            60s
-          </span>
-          <Video className="w-5 h-5 mb-0.5 text-[#14BEF0]" />
-          <span className="text-[10px] tracking-tight">Video Call</span>
-        </button>
-
-        {/* 4. My Bookings */}
-        <button
-          type="button"
-          onClick={handleOpenMyBookings}
-          className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition-all ${currentPage === 'my-bookings'
-              ? 'text-[#14BEF0] font-bold scale-105'
-              : 'text-slate-500 hover:text-slate-800'
-            }`}
-        >
-          <CalendarCheck className="w-5 h-5 mb-0.5" />
-          <span className="text-[10px] tracking-tight">Bookings</span>
-        </button>
-      </nav>
+      {/* ================= MOBILE FLOATING PILL BOTTOM NAVIGATION BAR ================= */}
+      <MobileBottomNav
+        currentPage={currentPage}
+        onHomeClick={handleBackToHome}
+        onDoctorsClick={handleOpenBookingPage}
+        onConsultClick={() => handleOpenVideoConsult('all')}
+        onSpecialtiesClick={() => handleOpenVideoConsult('all')}
+        onBookingsClick={handleOpenMyBookings}
+      />
 
       {/* Floating Back To Top Button */}
       {showBackToTop && (

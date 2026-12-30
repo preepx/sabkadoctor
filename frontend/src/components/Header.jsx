@@ -6,6 +6,8 @@ import {
   User,
   LogOut,
   CalendarCheck,
+  Bell,
+  MapPin,
 } from 'lucide-react';
 import SpecialtiesDropdown from './navbar/SpecialtiesDropdown';
 import AuthModal from './navbar/AuthModal';
@@ -27,6 +29,19 @@ export default function Header({
   const [specialtiesDropdownOpen, setSpecialtiesDropdownOpen] = useState(false);
   const [loginModalOpen, setLoginModalOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
+
+  const mobileLocationLabel = (() => {
+    try {
+      const savedLoc = JSON.parse(localStorage.getItem('sabkadoctor_location') || 'null');
+      return (
+        savedLoc?.city ||
+        savedLoc?.formattedAddress?.split(',')?.[0] ||
+        'South Delhi'
+      );
+    } catch {
+      return 'South Delhi';
+    }
+  })();
 
   const [internalUser, setInternalUser] = useState(() => {
     try {
@@ -86,19 +101,31 @@ export default function Header({
     <>
       <header className="sticky top-0 z-50 bg-white border-b border-slate-100 font-inter">
         <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 h-[76px] flex items-center justify-between gap-4">
-          {/* Brand Logo */}
-          <button
-            type="button"
-            onClick={onHomeClick}
-            className="flex items-center shrink-0 focus:outline-none"
-            aria-label="Sabka Doctor Home"
-          >
-            <img
-              src="/herosection-assets/Primary.svg"
-              alt="Sabka Doctor"
-              className="h-[36px] xl:h-[44px] w-auto object-contain"
-            />
-          </button>
+          {/* Brand Logo (+ Mobile Location Selector on < md) */}
+          <div className="flex flex-col items-start shrink-0">
+            <button
+              type="button"
+              onClick={onHomeClick}
+              className="flex items-center focus:outline-none"
+              aria-label="Sabka Doctor Home"
+            >
+              <img
+                src="/herosection-assets/Primary.svg"
+                alt="Sabka Doctor"
+                className="h-[30px] sm:h-[34px] xl:h-[44px] w-auto object-contain"
+              />
+            </button>
+
+            <button
+              type="button"
+              onClick={onBookClick}
+              className="md:hidden mt-0.5 inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#0F172A] hover:text-[#0B7CE6] transition-colors"
+            >
+              <MapPin className="w-3 h-3 text-[#0B7CE6] shrink-0" />
+              <span className="max-w-[160px] truncate">{mobileLocationLabel}</span>
+              <ChevronDown className="w-3 h-3 text-[#64748B]" />
+            </button>
+          </div>
 
           {/* Desktop Navigation Links */}
           <nav className="hidden lg:flex items-center gap-4 xl:gap-8" aria-label="Primary Navigation">
@@ -261,8 +288,44 @@ export default function Header({
             )}
           </div>
 
-          {/* Mobile Menu Toggle */}
-          <div className="flex lg:hidden items-center gap-2.5">
+          {/* Mobile (< md) Notification + Profile Circle Buttons */}
+          <div className="flex md:hidden items-center gap-2.5">
+            <button
+              type="button"
+              onClick={onMyAppointmentsClick}
+              aria-label="Notifications & Appointments"
+              className="relative w-10 h-10 rounded-full bg-[#F8FAFC] border border-[#E2ECF5] flex items-center justify-center text-[#0F172A] hover:bg-slate-100 transition-colors"
+            >
+              <Bell className="w-4 h-4" />
+              <span className="absolute top-2 right-2.5 w-2 h-2 rounded-full bg-[#0B7CE6] border border-white" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (user) {
+                  onProfileClick && onProfileClick();
+                } else {
+                  setLoginModalOpen(true);
+                }
+              }}
+              aria-label={user ? 'My Profile' : 'Login or Sign Up'}
+              className="w-10 h-10 rounded-full bg-[#EBF4FD] border border-[#CFE5FC] flex items-center justify-center text-[#0B7CE6] hover:bg-[#DCEBFA] transition-colors overflow-hidden"
+            >
+              {user?.photoUrl ? (
+                <img
+                  src={user.photoUrl}
+                  alt={user.fullName || user.name}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <User className="w-4 h-4" />
+              )}
+            </button>
+          </div>
+
+          {/* Tablet (md to lg) Menu Toggle */}
+          <div className="hidden md:flex lg:hidden items-center gap-2.5">
             <button
               type="button"
               onClick={onBookClick}

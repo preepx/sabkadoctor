@@ -7,6 +7,7 @@ import GuaranteeSection from '../components/video-consult/GuaranteeSection';
 import ConsultHowItWorks from '../components/video-consult/ConsultHowItWorks';
 import FaqSection from '../components/faq/FaqSection';
 import VideoConsultationModal from '../components/video-consult/VideoConsultationModal';
+import { MobileVideoConsultView } from '../mobile';
 import {
   VIDEO_SPECIALTIES,
   CATEGORY_TABS,
@@ -60,120 +61,132 @@ export default function VideoConsultPage({ initialSpecialtyId = 'all' }) {
     setConsultModalOpen(true);
   };
 
+  const handleResetFilters = () => {
+    setSelectedCategory('all');
+    setSearchQuery('');
+  };
+
   return (
     <div className="bg-[#EAF3FC] min-h-screen text-slate-800 font-inter">
-      {/* 1. Hero Section */}
-      <VideoConsultHero
+      {/* Mobile-only Video Consult View (< md) */}
+      <MobileVideoConsultView
+        selectedCategory={selectedCategory}
+        onSelectCategory={setSelectedCategory}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
-        onQuickSymptomClick={(q) => setSearchQuery(q)}
-        onInstantConsult={() => handleStartConsult(VIDEO_SPECIALTIES[0])}
+        filteredSpecialties={filteredSpecialties}
+        onStartConsult={handleStartConsult}
+        onResetFilters={handleResetFilters}
       />
 
-      {/* 2. Common Health Concerns Strip */}
-      <ConcernsQuickStrip
-        onSelectConcern={(concern) => {
-          const matched =
-            VIDEO_SPECIALTIES.find((s) => s.id === concern.id) || VIDEO_SPECIALTIES[0];
-          handleStartConsult(matched);
-        }}
-        onSeeAll={() => {
-          setSelectedCategory('all');
-          setSearchQuery('');
-          document
-            .getElementById('video-specialties-grid')
-            ?.scrollIntoView({ behavior: 'smooth' });
-        }}
-      />
+      {/* Desktop & Tablet Video Consult View (md+) */}
+      <div className="hidden md:block">
+        {/* 1. Hero Section */}
+        <VideoConsultHero
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          onQuickSymptomClick={(q) => setSearchQuery(q)}
+          onInstantConsult={() => handleStartConsult(VIDEO_SPECIALTIES[0])}
+        />
 
-      {/* 3. Category Filter Pills + All Medical Specialities Grid */}
-      <section id="video-specialties-grid" className="bg-[#EAF3FC] pt-6 pb-6 sm:pt-8 sm:pb-8">
-        <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Category Pill Tabs */}
-          <div className="flex items-center gap-2.5 overflow-x-auto pb-3 no-scrollbar mb-6">
-            {CATEGORY_TABS.map((tab) => {
-              const isActive = selectedCategory === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setSelectedCategory(tab.id)}
-                  className={`px-4 py-2 rounded-full text-[12px] sm:text-[13px] font-semibold whitespace-nowrap transition-all shrink-0 ${
-                    isActive
-                      ? 'bg-[#1469EE] text-white shadow-sm'
-                      : 'bg-white text-[#0A1D37] border border-[#E2ECF5] hover:border-[#1469EE]/40'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
+        {/* 2. Common Health Concerns Strip */}
+        <ConcernsQuickStrip
+          onSelectConcern={(concern) => {
+            const matched =
+              VIDEO_SPECIALTIES.find((s) => s.id === concern.id) || VIDEO_SPECIALTIES[0];
+            handleStartConsult(matched);
+          }}
+          onSeeAll={() => {
+            handleResetFilters();
+            document
+              .getElementById('video-specialties-grid')
+              ?.scrollIntoView({ behavior: 'smooth' });
+          }}
+        />
 
-          {/* Grid Header */}
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
-            <div>
-              <h2 className="text-[22px] sm:text-[26px] font-bold text-[#0A1D37] tracking-[-0.02em]">
-                All Medical Specialities Available Online
-              </h2>
-              <p className="text-[13px] text-[#64748B] mt-0.5">
-                Showing {filteredSpecialties.length} specialties with certified doctors on call
-              </p>
+        {/* 3. Category Filter Pills + All Medical Specialities Grid */}
+        <section id="video-specialties-grid" className="bg-[#EAF3FC] pt-6 pb-6 sm:pt-8 sm:pb-8">
+          <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
+            {/* Category Pill Tabs */}
+            <div className="flex items-center gap-2.5 overflow-x-auto pb-3 no-scrollbar mb-6">
+              {CATEGORY_TABS.map((tab) => {
+                const isActive = selectedCategory === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setSelectedCategory(tab.id)}
+                    className={`px-4 py-2 rounded-full text-[12px] sm:text-[13px] font-semibold whitespace-nowrap transition-all shrink-0 ${
+                      isActive
+                        ? 'bg-[#1469EE] text-white shadow-sm'
+                        : 'bg-white text-[#0A1D37] border border-[#E2ECF5] hover:border-[#1469EE]/40'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedCategory('all');
-                setSearchQuery('');
-              }}
-              className="text-[13px] font-semibold text-[#1469EE] hover:underline self-start sm:self-auto"
-            >
-              Reset Filters
-            </button>
-          </div>
+            {/* Grid Header */}
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+              <div>
+                <h2 className="text-[22px] sm:text-[26px] font-bold text-[#0A1D37] tracking-[-0.02em]">
+                  All Medical Specialities Available Online
+                </h2>
+                <p className="text-[13px] text-[#64748B] mt-0.5">
+                  Showing {filteredSpecialties.length} specialties with certified doctors on call
+                </p>
+              </div>
 
-          {/* 3-Column Specialty Cards Grid */}
-          {filteredSpecialties.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {filteredSpecialties.map((spec) => (
-                <SpecialtyConsultCard
-                  key={spec.id}
-                  spec={spec}
-                  onConsult={handleStartConsult}
-                />
-              ))}
-            </div>
-          ) : (
-            <div className="bg-white p-12 text-center rounded-[20px] border border-[#E2ECF5]">
-              <AlertCircle className="w-10 h-10 text-slate-400 mx-auto mb-2" />
-              <h4 className="text-base font-bold text-[#0A1D37]">No matching specialty found</h4>
-              <p className="text-xs text-[#64748B] mt-1">
-                Try searching another symptom or reset filters.
-              </p>
               <button
                 type="button"
-                onClick={() => {
-                  setSelectedCategory('all');
-                  setSearchQuery('');
-                }}
-                className="mt-4 px-5 py-2 bg-[#1469EE] text-white text-xs font-bold rounded-[8px]"
+                onClick={handleResetFilters}
+                className="text-[13px] font-semibold text-[#1469EE] hover:underline self-start sm:self-auto"
               >
-                Show All Specialities
+                Reset Filters
               </button>
             </div>
-          )}
-        </div>
-      </section>
 
-      {/* 4. Our Guarantee To You */}
-      <GuaranteeSection />
+            {/* 3-Column Specialty Cards Grid */}
+            {filteredSpecialties.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {filteredSpecialties.map((spec) => (
+                  <SpecialtyConsultCard
+                    key={spec.id}
+                    spec={spec}
+                    onConsult={handleStartConsult}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="bg-white p-12 text-center rounded-[20px] border border-[#E2ECF5]">
+                <AlertCircle className="w-10 h-10 text-slate-400 mx-auto mb-2" />
+                <h4 className="text-base font-bold text-[#0A1D37]">No matching specialty found</h4>
+                <p className="text-xs text-[#64748B] mt-1">
+                  Try searching another symptom or reset filters.
+                </p>
+                <button
+                  type="button"
+                  onClick={handleResetFilters}
+                  className="mt-4 px-5 py-2 bg-[#1469EE] text-white text-xs font-bold rounded-[8px]"
+                >
+                  Show All Specialities
+                </button>
+              </div>
+            )}
+          </div>
+        </section>
 
-      {/* 5. How Online Doctor Consultation Works */}
-      <ConsultHowItWorks />
+        {/* 4. Our Guarantee To You */}
+        <GuaranteeSection />
 
-      {/* 6. Common Questions (FAQ) */}
-      <FaqSection />
+        {/* 5. How Online Doctor Consultation Works */}
+        <ConsultHowItWorks />
+
+        {/* 6. Common Questions (FAQ) */}
+        <FaqSection />
+      </div>
 
       {/* ================= 7. INTERACTIVE LIVE VIDEO CONSULTATION MODAL ================= */}
       <VideoConsultationModal
