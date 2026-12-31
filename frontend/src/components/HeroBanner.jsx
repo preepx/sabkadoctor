@@ -60,8 +60,8 @@ export default function HeroBanner({ onBookClick, onSpecialtiesClick, onQuickSea
             <HeroActions onBookClick={handleBook} onSpecialtiesClick={handleSpecialties} />
           </div>
 
-          {/* Right Column: Separate Doctors Composition (hidden on mobile < md) */}
-          <div className="hidden md:flex md:col-span-6 items-end justify-end">
+          {/* Right Column: Separate Doctors Composition */}
+          <div className="flex md:col-span-6 items-end justify-center md:justify-end -mt-2 md:mt-0">
             <HeroDoctorsComposition />
           </div>
         </div>

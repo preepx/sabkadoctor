@@ -137,19 +137,19 @@ export default function AboutSection({ onOpenVideoConsult, onBookAppointment }) 
             </p>
 
             {/* 6 Key Platform Benefits Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3.5 pt-1">
+            <div className="grid grid-cols-2 gap-2 sm:gap-3.5 pt-1">
               {platformBenefits.map((item, idx) => (
                 <div
                   key={idx}
-                  className="p-3 sm:p-3.5 rounded-xl bg-slate-50 border border-slate-100 hover:border-[#14BEF0] hover:bg-sky-50/50 transition-all group"
+                  className="p-2.5 sm:p-3.5 rounded-xl bg-slate-50 border border-slate-100 hover:border-[#14BEF0] hover:bg-sky-50/50 transition-all group"
                 >
-                  <div className="flex items-center gap-2 mb-1">
-                    <CheckCircle2 className="w-4 h-4 text-[#14BEF0] flex-shrink-0 group-hover:scale-110 transition-transform" />
-                    <h4 className="font-bold text-[12.5px] sm:text-[13px] text-slate-800 leading-snug">
+                  <div className="flex items-start gap-1.5 sm:gap-2 mb-1">
+                    <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#14BEF0] flex-shrink-0 mt-0.5 group-hover:scale-110 transition-transform" />
+                    <h4 className="font-bold text-[11.5px] sm:text-[13px] text-slate-800 leading-snug">
                       {item.title}
                     </h4>
                   </div>
-                  <p className="text-[11px] sm:text-xs text-slate-500 pl-6 leading-relaxed">
+                  <p className="text-[10.5px] sm:text-xs text-slate-500 pl-5 sm:pl-6 leading-snug sm:leading-relaxed">
                     {item.desc}
                   </p>
                 </div>

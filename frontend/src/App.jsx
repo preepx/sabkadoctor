@@ -19,7 +19,7 @@ import VideoConsultPage from './pages/VideoConsultPage';
 import TermsOfServicePage from './pages/TermsOfServicePage';
 import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
 import ProfilePage from './pages/ProfilePage';
-import { MobileHomeView, MobileBottomNav } from './mobile';
+import { MobileHomeView, MobileBottomNav, MobileOnboardingFlow } from './mobile';
 import {
   ArrowUp,
   CheckCircle2,
@@ -44,6 +44,19 @@ export default function App() {
       return null;
     }
   });
+  const [mobileOnboardingSkipped, setMobileOnboardingSkipped] = useState(false);
+
+  const handleSkipMobileOnboarding = () => {
+    setMobileOnboardingSkipped(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleUserChange = (nextUser) => {
+    setCurrentUser(nextUser);
+    if (!nextUser) {
+      setMobileOnboardingSkipped(false);
+    }
+  };
 
   const pathname = location.pathname.toLowerCase();
   const currentPage = pathname.startsWith('/book-appointment') || pathname.startsWith('/doctors')
@@ -130,16 +143,21 @@ export default function App() {
     localStorage.removeItem('meditics_user');
     localStorage.removeItem('meditics_token');
     setCurrentUser(null);
+    setMobileOnboardingSkipped(false);
     handleBackToHome();
   };
 
+  const showMobileOnboarding =
+    currentPage === 'home' && !currentUser && !mobileOnboardingSkipped;
+
   return (
     <div className="min-h-screen flex flex-col bg-white text-slate-700 selection:bg-[#0D6DFD] selection:text-white relative">
-      {/* Header & Navigation */}
-      <Header
-        currentPage={currentPage}
-        user={currentUser}
-        onUserChange={setCurrentUser}
+      {/* Header & Navigation (hidden on mobile during full-screen onboarding) */}
+      <div className={showMobileOnboarding ? 'hidden md:block' : ''}>
+        <Header
+          currentPage={currentPage}
+          user={currentUser}
+          onUserChange={handleUserChange}
         onProfileClick={handleOpenProfile}
         onBookClick={handleOpenBookingPage}
         onMyAppointmentsClick={handleOpenMyBookings}
@@ -147,8 +165,9 @@ export default function App() {
         onVideoConsultClick={handleOpenVideoConsult}
         onSelectSpecialty={(specId) => handleQuickSearch({ specialty: specId, location: 'all' })}
       />
+      </div>
 
-      <main className="flex-grow pb-16 md:pb-0">
+      <main className={`flex-grow ${currentPage === 'home' && !currentUser ? 'pb-0' : 'pb-16 md:pb-0'}`}>
         <Routes>
           <Route
             path="/book-appointment"
@@ -235,16 +254,26 @@ export default function App() {
             path="/"
             element={
               <>
-                {/* Dedicated Mobile-Only Home Experience (< md) */}
-                <MobileHomeView
-                  onOpenBookingPage={handleOpenBookingPage}
-                  onOpenVideoConsult={handleOpenVideoConsult}
-                  onQuickSearch={handleQuickSearch}
-                  onViewMyBookings={handleOpenMyBookings}
-                />
+                {/* 1. Mobile-Only Onboarding Flow (< md, when not logged in & not skipped) */}
+                {!currentUser && !mobileOnboardingSkipped && (
+                  <MobileOnboardingFlow
+                    onSkipToRoot={handleSkipMobileOnboarding}
+                    onUserChange={setCurrentUser}
+                  />
+                )}
 
-                {/* Desktop & Tablet Home Sections (md+) */}
-                <div className="hidden md:block">
+                {/* 2. Mobile-Only Logged-In Dashboard (< md, when logged in) */}
+                {currentUser && (
+                  <MobileHomeView
+                    onOpenBookingPage={handleOpenBookingPage}
+                    onOpenVideoConsult={handleOpenVideoConsult}
+                    onQuickSearch={handleQuickSearch}
+                    onViewMyBookings={handleOpenMyBookings}
+                  />
+                )}
+
+                {/* 3. Root Landing Sections: Desktop/Tablet (md+) always, and Mobile (< md) when user clicked Skip */}
+                <div className={currentUser || !mobileOnboardingSkipped ? 'hidden md:block' : 'block'}>
                   {/* Hero Banner Section */}
                   <HeroBanner
                     onBookClick={handleOpenBookingPage}
@@ -299,11 +328,11 @@ export default function App() {
         </Routes>
       </main>
 
-      {/* Footer Section (hidden on mobile homepage & doctors page to match mobile app layout) */}
+      {/* Footer Section (hidden on mobile logged-in dashboard, doctors page, and video-consult page; shown on skipped guest root) */}
       {currentPage !== 'profile' && (
         <div
           className={
-            currentPage === 'home' ||
+            (currentPage === 'home' && (currentUser || !mobileOnboardingSkipped)) ||
             currentPage === 'book-appointment' ||
             currentPage === 'video-consult'
               ? 'hidden md:block'
@@ -315,14 +344,16 @@ export default function App() {
       )}
 
       {/* ================= MOBILE FLOATING PILL BOTTOM NAVIGATION BAR ================= */}
-      <MobileBottomNav
-        currentPage={currentPage}
-        onHomeClick={handleBackToHome}
-        onDoctorsClick={handleOpenBookingPage}
-        onConsultClick={() => handleOpenVideoConsult('all')}
-        onSpecialtiesClick={() => handleOpenVideoConsult('all')}
-        onBookingsClick={handleOpenMyBookings}
-      />
+      {!(currentPage === 'home' && !currentUser) && (
+        <MobileBottomNav
+          currentPage={currentPage}
+          onHomeClick={handleBackToHome}
+          onDoctorsClick={handleOpenBookingPage}
+          onConsultClick={() => handleOpenVideoConsult('all')}
+          onSpecialtiesClick={() => handleOpenVideoConsult('all')}
+          onBookingsClick={handleOpenMyBookings}
+        />
+      )}
 
       {/* Floating Back To Top Button */}
       {showBackToTop && (

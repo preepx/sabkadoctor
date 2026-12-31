@@ -83,8 +83,8 @@ export default function QuickConsultSection({ onStartVideoConsult, onFindClinicD
             <ConsultModeToggle mode={mode} onChange={setMode} />
           </div>
 
-          {/* 4-Column Select Fields */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 mt-6">
+          {/* 4-Column Select Fields (2x2 on mobile, 4-col on lg+) */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 mt-5 sm:mt-6">
             <ConsultSelectField
               id="quick-consult-specialty"
               label="Specialty or concern"

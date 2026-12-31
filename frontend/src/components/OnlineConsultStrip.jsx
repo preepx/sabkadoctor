@@ -34,8 +34,8 @@ export default function OnlineConsultStrip({ onOpenVideoConsult }) {
           </button>
         </div>
 
-        {/* 6 Health Concern Cards Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 sm:gap-5">
+        {/* 6 Health Concern Cards Grid (3x2 on mobile, 6-col on lg+) */}
+        <div className="grid grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-5">
           {HEALTH_CONCERNS.map((item) => (
             <HealthConcernCard
               key={item.id}

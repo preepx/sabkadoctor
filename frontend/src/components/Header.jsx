@@ -288,40 +288,58 @@ export default function Header({
             )}
           </div>
 
-          {/* Mobile (< md) Notification + Profile Circle Buttons */}
-          <div className="flex md:hidden items-center gap-2.5">
-            <button
-              type="button"
-              onClick={onMyAppointmentsClick}
-              aria-label="Notifications & Appointments"
-              className="relative w-10 h-10 rounded-full bg-[#F8FAFC] border border-[#E2ECF5] flex items-center justify-center text-[#0F172A] hover:bg-slate-100 transition-colors"
-            >
-              <Bell className="w-4 h-4" />
-              <span className="absolute top-2 right-2.5 w-2 h-2 rounded-full bg-[#0B7CE6] border border-white" />
-            </button>
+          {/* Mobile (< md): Logged-in shows Notification + Profile; Guest shows Book Appointment + Menu */}
+          <div className="flex md:hidden items-center gap-2">
+            {user ? (
+              <>
+                <button
+                  type="button"
+                  onClick={onMyAppointmentsClick}
+                  aria-label="Notifications & Appointments"
+                  className="relative w-10 h-10 rounded-full bg-[#F8FAFC] border border-[#E2ECF5] flex items-center justify-center text-[#0F172A] hover:bg-slate-100 transition-colors"
+                >
+                  <Bell className="w-4 h-4" />
+                  <span className="absolute top-2 right-2.5 w-2 h-2 rounded-full bg-[#0B7CE6] border border-white" />
+                </button>
 
-            <button
-              type="button"
-              onClick={() => {
-                if (user) {
-                  onProfileClick && onProfileClick();
-                } else {
-                  setLoginModalOpen(true);
-                }
-              }}
-              aria-label={user ? 'My Profile' : 'Login or Sign Up'}
-              className="w-10 h-10 rounded-full bg-[#EBF4FD] border border-[#CFE5FC] flex items-center justify-center text-[#0B7CE6] hover:bg-[#DCEBFA] transition-colors overflow-hidden"
-            >
-              {user?.photoUrl ? (
-                <img
-                  src={user.photoUrl}
-                  alt={user.fullName || user.name}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <User className="w-4 h-4" />
-              )}
-            </button>
+                <button
+                  type="button"
+                  onClick={() => onProfileClick && onProfileClick()}
+                  aria-label="My Profile"
+                  className="w-10 h-10 rounded-full bg-[#EBF4FD] border border-[#CFE5FC] flex items-center justify-center text-[#0B7CE6] hover:bg-[#DCEBFA] transition-colors overflow-hidden"
+                >
+                  {user?.photoUrl ? (
+                    <img
+                      src={user.photoUrl}
+                      alt={user.fullName || user.name}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <User className="w-4 h-4" />
+                  )}
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={onBookClick}
+                  className="px-3 py-1.5 rounded-[9px] bg-gradient-to-r from-[#0077E6] to-[#2DA8FF] text-white text-[11px] font-semibold shadow-md shadow-blue-500/25 inline-flex items-center gap-1 whitespace-nowrap"
+                >
+                  <span>Book Appointment</span>
+                  <img src="/herosection-assets/Forward arrow.svg" alt="" className="w-3 h-3" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setMobileMenuOpen((prev) => !prev)}
+                  aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+                  className="p-2 rounded-lg text-[#0A1D37] hover:bg-slate-50 transition-colors"
+                >
+                  {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+                </button>
+              </>
+            )}
           </div>
 
           {/* Tablet (md to lg) Menu Toggle */}

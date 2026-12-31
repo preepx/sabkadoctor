@@ -33,8 +33,38 @@ export default function HowItWorksSection() {
           </p>
         </div>
 
-        {/* Tracks: Video Consult & Clinic Visit */}
-        <div className="space-y-8 sm:space-y-9">
+        {/* Mobile (< md): Side-by-side 2-column tracks */}
+        <div className="grid grid-cols-2 gap-2.5 md:hidden">
+          {HOW_IT_WORKS_TRACKS.map((track) => (
+            <div key={`mobile-${track.id}`} className="space-y-2.5">
+              <h3 className="text-[10.5px] font-bold uppercase tracking-[0.05em] text-white">
+                {track.label}
+              </h3>
+
+              <div className="space-y-2.5">
+                {track.steps.map((step) => (
+                  <div
+                    key={`mobile-${track.id}-${step.number}`}
+                    className="bg-white rounded-[14px] p-3 text-center shadow-sm"
+                  >
+                    <p className="text-[18px] font-extrabold text-[#1469EE] leading-none">
+                      {step.number}
+                    </p>
+                    <h4 className="text-[11.5px] font-bold text-[#0F172A] mt-1.5 leading-snug">
+                      {step.title}
+                    </h4>
+                    <p className="text-[10px] text-[#64748B] mt-1 leading-snug">
+                      {step.description}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop & Tablet (md+): Original 3-column tracks */}
+        <div className="hidden md:block space-y-8 sm:space-y-9">
           {HOW_IT_WORKS_TRACKS.map((track) => (
             <div key={track.id}>
               <h3 className="text-[11px] sm:text-[12px] font-bold uppercase tracking-[0.06em] text-white mb-3.5">

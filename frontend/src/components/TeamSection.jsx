@@ -55,7 +55,7 @@ export default function TeamSection({ onSelectDoctor, onViewAllDoctors }) {
         </div>
 
         {/* 4 Trust Stat Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mb-10">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5 mb-8 sm:mb-10">
           {TRUST_STATS.map((stat) => (
             <TrustStatCard key={stat.label} {...stat} />
           ))}

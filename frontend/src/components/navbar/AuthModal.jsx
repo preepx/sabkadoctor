@@ -6,6 +6,7 @@ import OtpInputBoxes from './OtpInputBoxes';
 import CaptchaBox from './CaptchaBox';
 import GoogleAuthButton from './GoogleAuthButton';
 import AppleAuthButton from './AppleAuthButton';
+import MobileAuthPage from '../../mobile/pages/MobileAuthPage';
 import { authApi } from '../../config/api';
 
 async function authRequest(endpoint, body) {
@@ -370,13 +371,23 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
   };
 
   return (
-    <div
-      className="fixed inset-0 z-[100] flex items-start sm:items-center justify-center p-3 bg-slate-900/55 backdrop-blur-sm overscroll-none font-inter animate-in fade-in duration-150 overflow-y-auto"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="auth-modal-heading"
-    >
-      <div className="relative w-full max-w-[760px] md:min-h-[520px] max-h-[92vh] bg-transparent rounded-[16px] shadow-2xl overflow-hidden flex flex-col md:flex-row touch-auto my-auto">
+    <>
+      {/* Mobile Full-Screen Auth (< md) */}
+      <MobileAuthPage
+        initialMode={authMode}
+        onBack={onClose}
+        onSkipAsGuest={onClose}
+        onAuthSuccess={(user, token) => completeAuth({ user, token })}
+      />
+
+      {/* Desktop & Tablet Split-Panel Modal (md+) */}
+      <div
+        className="hidden md:flex fixed inset-0 z-[100] items-center justify-center p-3 bg-slate-900/55 backdrop-blur-sm overscroll-none font-inter animate-in fade-in duration-150 overflow-y-auto"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="auth-modal-heading"
+      >
+        <div className="relative w-full max-w-[760px] md:min-h-[520px] max-h-[92vh] bg-transparent rounded-[16px] shadow-2xl overflow-hidden flex flex-col md:flex-row touch-auto my-auto">
         {/* ==================== LEFT BRANDING PANEL ==================== */}
         <div
           className="relative w-full md:w-[41%] flex-shrink-0 px-5 py-4 md:px-6 md:py-5 text-white flex flex-col justify-between overflow-hidden"
@@ -1241,5 +1252,6 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
         </div>
       </div>
     </div>
+    </>
   );
 }
