@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { Pencil } from 'lucide-react';
 import { getUserInitials } from './ProfileBannerCard';
 import CustomSelect from '../common/CustomSelect';
+import PhotoCropModal from './PhotoCropModal';
 
 export default function ProfileEditView({
   profile,
@@ -14,6 +15,7 @@ export default function ProfileEditView({
   const [canEditMobile, setCanEditMobile] = useState(false);
   const [photoError, setPhotoError] = useState('');
   const [pendingPhotoBase64, setPendingPhotoBase64] = useState('');
+  const [cropSourceImage, setCropSourceImage] = useState('');
   const [removePhotoRequested, setRemovePhotoRequested] = useState(false);
   const fileInputRef = useRef(null);
 
@@ -31,19 +33,26 @@ export default function ProfileEditView({
   const handlePhotoChange = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > 2 * 1024 * 1024) {
-      setPhotoError('Please choose an image smaller than 2 MB.');
+    if (file.size > 5 * 1024 * 1024) {
+      setPhotoError('Please choose an image smaller than 5 MB.');
+      e.target.value = '';
       return;
     }
     setPhotoError('');
     const reader = new FileReader();
     reader.onload = () => {
       const dataUri = String(reader.result || '');
-      setFormData((prev) => ({ ...prev, photoUrl: dataUri }));
-      setPendingPhotoBase64(dataUri);
-      setRemovePhotoRequested(false);
+      setCropSourceImage(dataUri);
     };
     reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
+  const handleCropComplete = (croppedDataUrl) => {
+    setFormData((prev) => ({ ...prev, photoUrl: croppedDataUrl }));
+    setPendingPhotoBase64(croppedDataUrl);
+    setRemovePhotoRequested(false);
+    setCropSourceImage('');
   };
 
   const handleSubmit = (e) => {
@@ -372,6 +381,12 @@ export default function ProfileEditView({
           </div>
         </div>
       </form>
+
+      <PhotoCropModal
+        imageSrc={cropSourceImage}
+        onCancel={() => setCropSourceImage('')}
+        onCropComplete={handleCropComplete}
+      />
     </div>
   );
 }

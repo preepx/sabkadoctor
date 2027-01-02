@@ -91,8 +91,8 @@ export default function ProfileSidebar({ activeTab, onSelectTab, onLogout }) {
         </div>
       </aside>
 
-      {/* Mobile & Tablet Horizontal Scrollable Tab Bar */}
-      <div className="lg:hidden border-b border-[#8EC5F6]/50 bg-white/70 backdrop-blur-sm px-3 sm:px-6 py-2.5 overflow-x-auto">
+      {/* Tablet Horizontal Scrollable Tab Bar (hidden on mobile < md, shown md to lg) */}
+      <div className="hidden md:block lg:hidden border-b border-[#8EC5F6]/50 bg-white/70 backdrop-blur-sm px-3 sm:px-6 py-2.5 overflow-x-auto">
         <div className="flex items-center gap-2 min-w-max">
           {PROFILE_NAV_ITEMS.map((item) => {
             const isActive = activeTab === item.id;

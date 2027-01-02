@@ -5,13 +5,6 @@ export default function BookingHistoryCard({ booking, onViewDetails }) {
 
   return (
     <div className="bg-white rounded-[14px] px-4 py-4 sm:px-5 sm:py-4.5 shadow-[0_4px_20px_rgba(15,23,42,0.04)] border border-white/90 hover:border-[#CBE6FD] transition-all flex items-stretch gap-3.5 sm:gap-4">
-      {/* Left Vertical Status Accent Bar */}
-      <div
-        className={`w-[3px] rounded-full shrink-0 ${
-          isCompleted ? 'bg-[#15803D]' : 'bg-[#DC2626]'
-        }`}
-      />
-
       <div className="flex-1 min-w-0">
         {/* Top Row: Doctor Avatar + Name + Specialty + Date */}
         <div className="flex items-start gap-3.5">

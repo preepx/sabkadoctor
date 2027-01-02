@@ -128,9 +128,6 @@ export default function BookingHistoryView({ onOpenDetails, onBookAgain, onResch
                 key={booking.id}
                 className="bg-white rounded-[14px] px-4 py-4 sm:px-5 sm:py-4.5 shadow-[0_4px_20px_rgba(15,23,42,0.04)] border border-white/90 hover:border-[#CBE6FD] transition-all flex items-stretch gap-3.5 sm:gap-4"
               >
-                {/* Left Vertical Status Bar */}
-                <div className={`w-[3px] rounded-full shrink-0 ${styles.bar}`} />
-
                 <div className="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   {/* Left: Avatar + Doctor Info */}
                   <div className="flex items-start gap-3.5 min-w-0">

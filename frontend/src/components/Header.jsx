@@ -101,7 +101,7 @@ export default function Header({
     <>
       <header className="sticky top-0 z-50 bg-white border-b border-slate-100 font-inter">
         <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 h-[76px] flex items-center justify-between gap-4">
-          {/* Brand Logo (+ Mobile Location Selector on < md) */}
+          {/* Brand Logo */}
           <div className="flex flex-col items-start shrink-0">
             <button
               type="button"
@@ -114,16 +114,6 @@ export default function Header({
                 alt="Sabka Doctor"
                 className="h-[30px] sm:h-[34px] xl:h-[44px] w-auto object-contain"
               />
-            </button>
-
-            <button
-              type="button"
-              onClick={onBookClick}
-              className="md:hidden mt-0.5 inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#0F172A] hover:text-[#0B7CE6] transition-colors"
-            >
-              <MapPin className="w-3 h-3 text-[#0B7CE6] shrink-0" />
-              <span className="max-w-[160px] truncate">{mobileLocationLabel}</span>
-              <ChevronDown className="w-3 h-3 text-[#64748B]" />
             </button>
           </div>
 

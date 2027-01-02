@@ -347,11 +347,26 @@ export default function App() {
       {!(currentPage === 'home' && !currentUser) && (
         <MobileBottomNav
           currentPage={currentPage}
+          activeProfileTab={
+            pathname.startsWith('/profile/bookings')
+              ? 'bookings'
+              : pathname.startsWith('/profile/video-calls')
+                ? 'video-calls'
+                : pathname.startsWith('/profile/prescriptions')
+                  ? 'prescriptions'
+                  : pathname.startsWith('/profile/settings')
+                    ? 'settings'
+                    : 'profile'
+          }
           onHomeClick={handleBackToHome}
           onDoctorsClick={handleOpenBookingPage}
           onConsultClick={() => handleOpenVideoConsult('all')}
           onSpecialtiesClick={() => handleOpenVideoConsult('all')}
           onBookingsClick={handleOpenMyBookings}
+          onProfileTabClick={(tab) => {
+            navigate(tab === 'profile' ? '/profile' : `/profile/${tab}`);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
         />
       )}
 

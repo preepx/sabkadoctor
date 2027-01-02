@@ -5,7 +5,6 @@ import 'react-phone-number-input/style.css';
 import OtpInputBoxes from './OtpInputBoxes';
 import CaptchaBox from './CaptchaBox';
 import GoogleAuthButton from './GoogleAuthButton';
-import AppleAuthButton from './AppleAuthButton';
 import MobileAuthPage from '../../mobile/pages/MobileAuthPage';
 import { authApi } from '../../config/api';
 
@@ -880,16 +879,9 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
                   <span className="h-px flex-1 bg-slate-200" />
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-1 gap-2.5">
                   <GoogleAuthButton
-                    label="Google"
-                    disabled={submitting || oauthLoading}
-                    onLoadingChange={setOauthLoading}
-                    onSuccess={completeAuth}
-                    onError={setErrorMsg}
-                  />
-                  <AppleAuthButton
-                    label="Apple"
+                    label="Continue with Google"
                     disabled={submitting || oauthLoading}
                     onLoadingChange={setOauthLoading}
                     onSuccess={completeAuth}
@@ -1197,16 +1189,9 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
                       <span className="h-px flex-1 bg-slate-200" />
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div className="grid grid-cols-1 gap-2.5">
                       <GoogleAuthButton
                         label="Sign Up with Google"
-                        disabled={submitting || oauthLoading}
-                        onLoadingChange={setOauthLoading}
-                        onSuccess={completeAuth}
-                        onError={setErrorMsg}
-                      />
-                      <AppleAuthButton
-                        label="Sign Up with Apple"
                         disabled={submitting || oauthLoading}
                         onLoadingChange={setOauthLoading}
                         onSuccess={completeAuth}

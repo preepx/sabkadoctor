@@ -15,7 +15,6 @@ import { isValidPhoneNumber } from 'react-phone-number-input';
 import OtpInputBoxes from '../../components/navbar/OtpInputBoxes';
 import CaptchaBox from '../../components/navbar/CaptchaBox';
 import GoogleAuthButton from '../../components/navbar/GoogleAuthButton';
-import AppleAuthButton from '../../components/navbar/AppleAuthButton';
 import { authApi } from '../../config/api';
 
 function getIndianLocalDigits(phone = '') {
@@ -691,16 +690,9 @@ export default function MobileAuthPage({
                   <span className="h-px flex-1 bg-slate-200" />
                 </div>
 
-                <div className="grid grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-1 gap-2.5">
                   <GoogleAuthButton
-                    label="Google"
-                    disabled={submitting || oauthLoading}
-                    onLoadingChange={setOauthLoading}
-                    onSuccess={completeAuth}
-                    onError={setErrorMsg}
-                  />
-                  <AppleAuthButton
-                    label="Apple"
+                    label={authMode === 'login' ? 'Continue with Google' : 'Sign Up with Google'}
                     disabled={submitting || oauthLoading}
                     onLoadingChange={setOauthLoading}
                     onSuccess={completeAuth}

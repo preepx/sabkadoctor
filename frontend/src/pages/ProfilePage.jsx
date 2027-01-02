@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { X, FileText, Download, Bell, ShieldCheck } from 'lucide-react';
+import { X, FileText, Download, Bell, ShieldCheck, LogOut } from 'lucide-react';
 import ProfileSidebar from '../components/profile/ProfileSidebar';
 import ProfileBannerCard from '../components/profile/ProfileBannerCard';
 import ProfileStatsRow from '../components/profile/ProfileStatsRow';
@@ -354,6 +354,18 @@ export default function ProfilePage({ user, onUserUpdate, onLogout, onJoinVideoR
                 }}
               />
             )}
+
+            {/* Mobile-only Log Out button (since bottom bar holds 6 navigation tabs) */}
+            <div className="md:hidden mt-6 pb-4">
+              <button
+                type="button"
+                onClick={onLogout}
+                className="w-full py-3 rounded-[14px] bg-white border border-rose-200 text-[#DC2626] text-[13.5px] font-semibold shadow-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-transform"
+              >
+                <LogOut className="w-4 h-4" />
+                <span>Log out</span>
+              </button>
+            </div>
           </div>
         </main>
       </div>
